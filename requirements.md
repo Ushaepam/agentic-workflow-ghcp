@@ -1,6 +1,6 @@
 # Requirements: Awaiting JIRA user story
 
-> Starter template. No story has been supplied or retrieved yet. The JIRA Requirements Agent should replace this template with the clarified requirements for the selected story.
+> Starter template. No story details have been supplied or retrieved yet. The JIRA Requirements Agent should replace this template with the clarified requirements for the selected story.
 
 ## Document status
 - Status: Not started
@@ -38,4 +38,4 @@ Not provided. Supply a JIRA issue key or URL, or paste the story text.
 
 ## Open questions
 - Which JIRA user story should be analyzed?
-- Is a JIRA integration available, or should the story details be provided in chat?
+- Is an authorized JIRA integration available, or should the story details be provided in chat?
