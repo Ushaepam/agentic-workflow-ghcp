@@ -8,7 +8,7 @@
 - Source: Not provided
 
 ## User story
-Not provided. Supply a JIRA issue key or URL, or paste the story text.
+https://ujtest5thmar.atlassian.net/browse/DEV-1
 
 ## Scope
 ### In scope
