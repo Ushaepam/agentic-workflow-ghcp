@@ -5,11 +5,15 @@ module.exports = defineConfig({
   testDir: './tests',
   timeout: 30 * 1000,
   use: {
-    // Replace with your local file path (e.g., 'file:///C:/path/to/index.html') 
-    // or your live GitHub Pages/Netlify URL once deployed.
-    baseURL: 'file:///C:\Users\Usharani_Juvva\Downloads\GHCP\agentic-workflow-ghcp\index.html', 
-    headless: false, // Set to true if you want tests to run in the background
+    baseURL: 'http://127.0.0.1:4173',
+    headless: true,
     screenshot: 'only-on-failure',
+  },
+  webServer: {
+    command: 'node tests/static-server.js',
+    url: 'http://127.0.0.1:4173/index.html',
+    reuseExistingServer: !process.env.CI,
+    timeout: 10 * 1000,
   },
   projects: [
     {

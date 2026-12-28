@@ -1,9 +1,8 @@
 // tests/ecommerce.spec.js
 const { test, expect } = require('@playwright/test');
 
-// Helper to open the app before each test (update path to your local index.html or URL)
 test.beforeEach(async ({ page }) => {
-  await page.goto('file:///C:\Users\Usharani_Juvva\Downloads\GHCP\agentic-workflow-ghcp\index.html'); 
+  await page.goto('/index.html');
 });
 
 test('Test 1: Search for a product and verify results', async ({ page }) => {

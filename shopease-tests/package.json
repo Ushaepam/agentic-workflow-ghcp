@@ -6,7 +6,11 @@
   "directories": {
     "test": "tests"
   },
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "serve:test": "node tests/static-server.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
