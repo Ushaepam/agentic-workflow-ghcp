@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
+  await page.route('https://**/*', route => route.abort());
   await page.goto('/index.html');
 });
 
@@ -22,6 +23,7 @@ test('Test 2: Add product to cart and verify cart count & total', async ({ page 
   // Click "Add to Cart" on the first product
   const firstAddToCartBtn = page.locator('#productGrid button').first();
   await firstAddToCartBtn.click();
+  await expect(page.locator('#cartDrawer')).toBeVisible();
 
   // Verify cart count badge increments to 1
   const cartCount = page.locator('#cartCount');
@@ -39,10 +41,12 @@ test('Test 3: Complete the checkout flow successfully', async ({ page }) => {
   // Click proceed to checkout in the cart drawer
   await page.click('text=Proceed to Checkout');
 
-  // Fill out checkout form
+  // Fill out personal details and use only the approved non-payment token.
   await page.fill('input[placeholder="John Doe"]', 'Jane Smith');
   await page.fill('textarea', '456 Test Avenue, Test City');
-  await page.fill('input[placeholder="1234 5678 9012 3456"]', '4242 4242 4242 4242');
+  const mockToken = page.getByLabel('Mock checkout token');
+  await expect(mockToken).toBeVisible();
+  await mockToken.fill('45456');
 
   // Handle browser alert dialog on successful form submission
   page.once('dialog', async dialog => {

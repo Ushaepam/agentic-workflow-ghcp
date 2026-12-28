@@ -22,4 +22,8 @@ npm test
 
 In PowerShell environments where script execution is restricted, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx`.
 
-The Playwright configuration starts a local static server and uses a relative URL, so tests do not depend on a machine-specific file path. `npm run test:headed` runs the suite with a visible browser; `npm run serve:test` starts the local server separately at `http://127.0.0.1:4173`.
+`npm test` runs the Node unit/document-contract tests and Playwright integration suite. `npm run test:unit` and `npm run test:e2e` run them separately. After `verification.md` is written, `npm run test:quality` checks its frontmatter and required content. The Playwright configuration starts a local static server and uses a relative URL, so tests do not depend on a machine-specific file path. `npm run test:headed` runs the browser tests visibly; `npm run serve:test` starts the local server separately at `http://127.0.0.1:4173`.
+
+## Pull request readiness
+
+The **Pull Request Preparer** custom agent uses `.github/skills/pull-request-readiness/SKILL.md`. It reads the requirements, design, implementation, review, verification, and Git/CI evidence, then writes the proposed description and changelog entry to `pr-creation.md`. It must not publish a PR while any required gate is blocked or failing.
