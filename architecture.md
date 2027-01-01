@@ -1,6 +1,6 @@
 ---
 title: "DEV-1 Online Product Browsing and Simulated Checkout"
-status: Approved
+status: Proposed
 source: requirements.md
 last_updated: 2027-01-01
 ---
@@ -9,9 +9,9 @@ last_updated: 2027-01-01
 
 ## 1. Summary and status
 
-This is the revised architecture for the approved DEV-1 scope update. The target remains a small, browser-only static application: a responsive product catalog, interactive search and category filtering, an in-memory cart, a numeric total, and a locally simulated checkout form.
+This is the proposed architecture for the approved DEV-1 requirements scope update. The target remains a small, browser-only static application: a responsive product catalog, interactive search and category filtering, an in-memory cart, a numeric total, and a locally simulated checkout form.
 
-**Approval status:** Approved by the user on 2027-01-01 to proceed to Design Review. This approval applies to the revised scope and does not authorize implementation or production deployment.
+**Architecture status:** Proposed. The requirements are approved, but architecture approval is a separate human decision. This proposal does not authorize Design Review, implementation, or production deployment.
 
 The current target has no application server, database, account system, payment provider, or network checkout API. Checkout fields and the simulation-only checkbox are transient. Cart state is in memory for the page session and is not stored in Local Storage.
 
@@ -241,4 +241,4 @@ Out-of-scope real payment authorization, processing, charging, and other unconfi
 
 - A checkout form holding a user's name and address is sensitive even in simulation. The implementation must not add persistence or network transmission.
 
-The revised architecture is approved for the documented scope. Deferred decisions remain outside the current target and are not resolved or accepted by this approval.
+This architecture is proposed for the documented scope and awaits separate human approval. Deferred decisions remain outside the current target and are not resolved or accepted by this proposal.
