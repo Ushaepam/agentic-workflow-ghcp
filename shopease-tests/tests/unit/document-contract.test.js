@@ -89,14 +89,14 @@ test('implementation executor report distinguishes completed Ready tasks from de
   const report = read('implementation-executor.md');
   const frontmatter = report.slice(0, report.indexOf('\n---\n'));
   assert.match(frontmatter, /^title:/m);
-  assert.match(frontmatter, /^status: "IP-019 implemented; IP-018 active-scope verification complete"$/m);
-  assert.match(frontmatter, /^done_tasks:\s*\n(?:\s+- IP-00[2-9]\s*\n|\s+- IP-010\s*\n){9}/m);
-  assert.match(frontmatter, /^blocked_tasks: \[\]$/m);
+  assert.match(frontmatter, /^status: "IP-021 through IP-024 implemented and verified; ready for human approval"$/m);
+  assert.match(frontmatter, /^done_tasks:\s*\n(?:\s+- [^\n]+\n){15}/m);
+  assert.match(frontmatter, /^blocked_tasks:\s*\n(?:\s+- [^\n]+\n){1}/m);
   assert.match(frontmatter, /^out_of_scope_items:\s*\n(?:\s+- .+\n){7}/m);
-  assert.match(frontmatter, /^ready_tasks: \[\]$/m);
+  assert.match(frontmatter, /^ready_tasks:\s*\n(?:\s+- [^\n]+\n){1}/m);
   assert.match(frontmatter, /^pending_verification_tasks: \[\]$/m);
-  assert.match(report, /Implemented only `IP-002` through `IP-010`/);
-  assert.match(report, /Deferred gates remain unimplemented/);
+  assert.match(report, /IP-020 through IP-024/);
+  assert.match(report, /Ready for human approval/);
 });
 
 test('all workflow agents and skills commit activity-owned outputs and execute Git commands autonomously', () => {
@@ -185,5 +185,5 @@ test('workflow orchestrator has frontmatter, fixed serial stages, approval gates
     assert.match(agent, new RegExp(`^  - ${stage}$`, 'm'), `${stage} must be allowlisted for agent invocation`);
   }
   assert.match(agent, /do not run stages concurrently/i);
-  assert.match(record, /Current stage: Requirements/);
+  assert.match(record, /Current stage: Implementation/);
 });

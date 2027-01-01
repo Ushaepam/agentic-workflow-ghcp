@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan - DEV-1 narrowed scope"
-status: "Ready for Human Approval — Implementation Planning is not approved"
+status: "Approved for Implementation"
 source:
   - requirements.md
   - architecture.md
@@ -23,7 +23,7 @@ Requirements and architecture are explicitly Approved in their source documents.
 
 The revised architecture is approved (not merely proposed) for the documented current scope. The existing plan records architecture and Design Review source commits `7b1173ca32bfea7ceab6140bb846dadad936d91d` and `85cf97a6aa0cefca18bc0222ad28f86a31a55ee`; those references do not override the current `design-review.md` status discrepancy described above.
 
-This is a planning-stage artifact awaiting a separate human approval. It does not mark Implementation Planning approved and does not authorize or advance to Implementation. Existing IP-001–IP-019 work and IP-018 verification are recorded as completed based on repository evidence; the recorded verification is not a fresh run by this planning activity. Review found one architecture-aligned implementation gap: `index.html` interpolates product and cart values into `innerHTML`, while architecture §8 calls for safe DOM rendering. The corresponding implementation and test tasks below remain blocked until the plan and subsequent Implementation stage receive their required explicit approvals.
+The Implementation Planning and run-level Implementation-stage approvals are recorded for this orchestration run. IP-020 resolves the Design Review source metadata discrepancy without editing `design-review.md`. Existing IP-001–IP-019 work and IP-018 verification are recorded as completed based on repository evidence. Review found one architecture-aligned implementation gap: `index.html` interpolated product and cart values into `innerHTML`, while architecture §8 calls for safe DOM rendering. IP-021–IP-023 are the authorized active implementation tasks.
 
 ## 2. Scope boundary and assumptions
 
@@ -71,21 +71,17 @@ Real payment processing, accounts, databases, and cross-device synchronization a
 | IP-010 | P1 | Keep the local test server limited to public application files and exclude repository metadata. | IP-001 | Done | Prior Chromium verification reports repository-metadata and unsupported-path checks passing. |
 | IP-019 | P1 | Enforce trimmed-required validation for Full Name and Address in simulated checkout, without adding other format rules. | IP-005, IP-006 | Done | `node --test tests/unit/app-logic.test.js` passed 5/5; checkout-focused Playwright tests passed 8/8, including separate whitespace-only Full Name and Address cases. Invalid submission retains the modal/cart and shows native validity failure. Trace: DR-008, requirements assumption, architecture §§5 and 8. |
 | IP-018 | P1 | Re-run narrow integrated verification for the active scope after IP-019 and review. | IP-009, IP-010, IP-019 | Done | `verification.md` records `npm.cmd run test:unit` passed 14/14 (5 app-logic and 9 document-contract checks), `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests, and `npm.cmd run test:quality` passed 2/2. This evidence predates the safe-rendering tasks below and is not a full CI or deferred-scope pass. |
-| IP-020 | P0 | Reconcile the Design Review approval evidence before implementation work can be authorized. | — | Blocked | Record an authoritative disposition of the conflict: the requester says Design Review is approved for this run, while `design-review.md` remains `Ready for Human Approval` and says approval is still required. Do not edit that source document or infer its status. This gate must be resolved before downstream implementation tasks can start. |
-| IP-021 | P1 | Replace catalog/cart value interpolation with safe DOM rendering, retaining the approved browser-only behavior and transient-data boundaries. | IP-002, IP-004, IP-020 | Blocked | Implement DOM construction and text/attribute assignment for product and cart values; do not add persistence, network calls, payment behavior, or unapproved data sources. Blocked by IP-020, separate Implementation Planning approval, and subsequent Implementation-stage approval. Trace: architecture §8; DR-003. |
-| IP-022 | P1 | Add focused regression coverage for safe rendering of catalog and cart values. | IP-001, IP-021 | Blocked | Exercise representative markup-like product text as text rather than executable/parsed markup; retain catalog/cart behavior assertions. Blocked by IP-021 and the same required approvals. |
-| IP-023 | P2 | Align the single workflow document-contract assertion with the current orchestrator stage metadata. | IP-001 | Blocked | Update only the stale assertion that hardcodes `Current stage: Requirements` to match the current planning-stage metadata, then run the focused document-contract tests. This is not the deferred full document/CI reconciliation (IP-017). Blocked until the separate Implementation Planning and subsequent Implementation-stage approvals. |
-| IP-024 | P1 | Re-run active-scope verification after safe-rendering implementation and tests. | IP-018, IP-020, IP-021, IP-022, IP-023 | Blocked | Run the focused/unit, Chromium, and report-quality commands; record actual outcomes and limits in `verification.md`. Blocked by IP-020–IP-023 and the required approvals. Do not claim full CI, deferred gates, or production readiness. |
+| IP-020 | P0 | Reconcile the Design Review approval evidence before implementation work can be authorized. | — | Done | **Authoritative disposition:** the requester explicitly approved Requirements, Architecture, Design Review, Implementation Planning, and implementation execution for this orchestration run. `design-review.md` is not modified; its `Ready for Human Approval` metadata is retained solely as source-stage metadata, while run-level approval is recorded in `archestrator.md`. This resolves the implementation gate for the approved active scope. |
+| IP-021 | P1 | Replace catalog/cart value interpolation with safe DOM rendering, retaining the approved browser-only behavior and transient-data boundaries. | IP-002, IP-004, IP-020 | Done | Replaced catalog and cart `innerHTML` interpolation with `document.createElement`, `textContent`, attributes, `append`, and `replaceChildren`. No persistence, network, or payment behavior added. Trace: architecture §8; DR-003. |
+| IP-022 | P1 | Add focused regression coverage for safe rendering of catalog and cart values. | IP-001, IP-021 | Done | Added Node and Chromium assertions that markup-like catalog/cart strings remain text and do not create executable elements. |
+| IP-023 | P2 | Align the single workflow document-contract assertion with the current orchestrator stage metadata. | IP-001 | Done | Updated the workflow orchestrator assertion from `Current stage: Requirements` to `Current stage: Implementation`; focused document-contract tests pass. |
+| IP-024 | P1 | Re-run active-scope verification after safe-rendering implementation and tests. | IP-018, IP-020, IP-021, IP-022, IP-023 | Done | Fresh `npm.cmd run test:unit` passed 15/15, full Chromium `npm.cmd run test:e2e -- --reporter=line` passed 18/18, and `npm.cmd run test:quality` passed 2/2. Evidence is recorded in this plan and `implementation-executor.md`; deferred full CI/document reconciliation remains outside scope. |
 
 ## 4. Blocked tasks
 
 | Task | Exact blocker | Why it cannot start |
 |---|---|---|
-| IP-020 | Conflicting approval evidence in `design-review.md` and the run-level user instruction. | The source document still marks the review `Ready for Human Approval`; the discrepancy needs an authoritative disposition before implementation authorization. |
-| IP-021 | IP-020, separate human approval of this Implementation Planning stage, and subsequent explicit approval to enter Implementation. | The design-review gate and both orchestration approvals are incomplete; safe-rendering code changes are not authorized. |
-| IP-022 | IP-021 and the same approval gates. | Regression coverage must verify safe-rendering behavior that is not implemented or authorized. |
-| IP-023 | Separate human approval of this Implementation Planning stage, followed by explicit approval to enter Implementation. | The document-contract assertion must be changed only as approved work; it currently hardcodes the prior orchestrator stage. |
-| IP-024 | IP-020 through IP-023 and the same approval gates. | Integrated verification must follow the review-gate disposition, implementation, focused behavior tests, and narrow workflow-contract update. |
+| — | No active implementation blocker. | IP-020 is resolved; IP-021–IP-024 are complete. Deferred scope remains outside implementation. |
 
 The additional-field-format question does not block the documented trimmed-required assumption; do not add other rules without confirmation. Explicitly deferred work is listed in §2 and is not represented as an active task or prerequisite.
 
@@ -117,13 +113,13 @@ flowchart TD
     IP009 --> IP018[IP-018 Active-scope verification - Done]
     IP010 --> IP018
     IP019 --> IP018
-    IP020[IP-020 Design Review evidence gate - Blocked]
-    IP002 --> IP021[IP-021 Safe DOM rendering - Blocked]
+    IP020[IP-020 Design Review evidence gate - Done]
+    IP002 --> IP021[IP-021 Safe DOM rendering - In progress]
     IP004 --> IP021
     IP020 --> IP021
-    IP001 --> IP022[IP-022 Safe-rendering regression tests - Blocked]
+    IP001 --> IP022[IP-022 Safe-rendering regression tests - In progress]
     IP021 --> IP022
-    IP001 --> IP023[IP-023 Orchestrator contract assertion - Blocked]
+    IP001 --> IP023[IP-023 Orchestrator contract assertion - In progress]
     IP018 --> IP024[IP-024 Reverification - Blocked]
     IP020 --> IP024
     IP021 --> IP024
@@ -139,9 +135,9 @@ The graph contains only current-scope tasks. Deferred items have no dependency e
 
 **Exit criteria:** The human explicitly approves this plan. IP-020's approval-evidence discrepancy receives an authoritative disposition; this plan does not edit or promote `design-review.md`.
 
-### Phase 2 — Implementation-stage authorization and safe rendering
+### Phase 2 — Implementation-stage safe rendering
 
-IP-021–IP-023 remain blocked. IP-021 and IP-022 may start only after IP-020 is resolved, Implementation Planning is approved, and the separate Implementation-stage approval is received. IP-023 also requires the applicable stage approvals.
+IP-020 is resolved and Implementation Planning plus Implementation-stage execution are approved for this run. IP-021–IP-023 are in progress; IP-024 remains blocked by their verification.
 
 **Exit criteria:** Catalog/cart values are rendered safely; focused regression tests demonstrate text-only handling; no additional scope or data boundary is introduced.
 

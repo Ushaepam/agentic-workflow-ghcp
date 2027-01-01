@@ -75,3 +75,22 @@ for (const invalidField of ['#fullName', '#address']) {
     expect(await page.locator(invalidField).evaluate(field => field.validity.valid)).toBe(false);
   });
 }
+
+test('markup-like catalog and cart values remain text instead of executable markup', async ({ page }) => {
+  await page.evaluate(() => {
+    products[0].name = '<img src=x onerror=alert(1)>';
+    renderProducts();
+  });
+
+  await expect(page.locator('#productGrid h3').first()).toHaveText('<img src=x onerror=alert(1)>');
+  await expect(page.locator('#productGrid img[src="x"]')).toHaveCount(0);
+
+  await page.evaluate(() => {
+    addToCart(1);
+    cart[0].name = '<script>bad()</script>';
+    updateCartUI();
+  });
+
+  await expect(page.locator('#cartItemsList h4')).toHaveText('<script>bad()</script>');
+  await expect(page.locator('#cartItemsList script')).toHaveCount(0);
+});

@@ -11,10 +11,13 @@ function createElement() {
   const listeners = new Map();
   const classes = new Set();
   let textContent = '';
+  const children = [];
   return {
     innerHTML: '',
     value: '',
     customValidity: '',
+    className: '',
+    children,
     resetCalls: 0,
     reset() {
       this.resetCalls += 1;
@@ -27,6 +30,14 @@ function createElement() {
     },
     set textContent(value) {
       textContent = String(value);
+    },
+    append(...nodes) {
+      children.push(...nodes);
+    },
+    replaceChildren(...nodes) {
+      children.length = 0;
+      children.push(...nodes);
+      this.innerHTML = '';
     },
     addEventListener(name, callback) {
       listeners.set(name, callback);
@@ -75,6 +86,7 @@ function startApplication() {
     document: {
       getElementById: id => elements[id],
       querySelectorAll: selector => selector === '.category-btn' ? categoryButtons : [],
+      createElement: () => createElement(),
     },
   });
 
@@ -83,14 +95,21 @@ function startApplication() {
 }
 
 function renderedProductNames(markup) {
-  return Array.from(markup.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g), match => match[1]);
+  const names = [];
+  function visit(node) {
+    if (node.className && node.className.includes('font-bold text-lg') && node.textContent) names.push(node.textContent);
+    for (const child of node.children || []) visit(child);
+  }
+  visit(markup);
+  return names;
 }
 
 test('initializes the six static products with names', () => {
   const { elements } = startApplication();
-  assert.equal(renderedProductNames(elements.productGrid.innerHTML).length, 6);
-  assert.match(elements.productGrid.innerHTML, /Wireless Headphones/);
-  assert.match(elements.productGrid.innerHTML, /Ceramic Coffee Mug/);
+  const names = renderedProductNames(elements.productGrid);
+  assert.equal(names.length, 6);
+  assert.ok(names.includes('Wireless Headphones'));
+  assert.ok(names.includes('Ceramic Coffee Mug'));
 });
 
 test('search is case-insensitive and combines with the selected category', () => {
@@ -99,7 +118,7 @@ test('search is case-insensitive and combines with the selected category', () =>
   context.event = { target: categoryButtons[3] };
   context.filterProducts('Home');
 
-  assert.deepEqual(renderedProductNames(elements.productGrid.innerHTML), ['Desk LED Lamp']);
+  assert.deepEqual(renderedProductNames(elements.productGrid), ['Desk LED Lamp']);
 });
 
 test('cart quantity and numeric subtotal update in memory', () => {
@@ -147,4 +166,26 @@ test('whitespace-only checkout fields do not report success or clear the cart', 
   assert.equal(elements.cartCount.textContent, '1');
   assert.equal(elements.checkoutModal.classList.contains('hidden'), false);
   assert.notEqual(elements.fullName.customValidity, '');
+});
+
+test('markup-like catalog and cart values render as text', () => {
+  const { context, elements } = startApplication();
+  vm.runInContext(
+    'products[0].name = "<img src=x onerror=alert(1)>"; renderProducts();',
+    context
+  );
+  assert.equal(renderedProductNames(elements.productGrid)[0], '<img src=x onerror=alert(1)>');
+
+  context.addToCart(1);
+  vm.runInContext(
+    'cart[0].name = "<script>bad()</script>"; updateCartUI();',
+    context
+  );
+  const cartText = [];
+  function visit(node) {
+    if (node.textContent) cartText.push(node.textContent);
+    for (const child of node.children || []) visit(child);
+  }
+  visit(elements.cartItemsList);
+  assert.ok(cartText.includes('<script>bad()</script>'));
 });
