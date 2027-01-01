@@ -56,11 +56,11 @@ These are local verification results, not GitHub CI results.
 ## Publication
 
 - Existing PR: https://github.com/Ushaepam/agentic-workflow-ghcp/pull/2
-- State observed before this resolution: OPEN
+- State observed after branch reconciliation: OPEN
 - Base/head observed: `main` / `feature/workflow-pr-lifecycle`
-- Published head observed: `3c221bef4cc397dc5043d11eaa639ed0df5c83cf`
-- Checks observed: no checks reported
-- Update/create action: NOT PERFORMED
+- Published head observed: `362450d68998163a36f27536570f5f1eb6330bb4`
+- Checks observed: no status checks reported
+- Branch update action: PUSHED
 
 ## Final blocker
 
