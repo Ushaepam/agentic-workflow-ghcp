@@ -1,8 +1,8 @@
 ---
-title: "Repeatable workflow-agent and PR closeout"
-status: "Follow-up NOT PUBLISHED (PR #1 merged)"
+title: "Standardize workflow-agent and PR closeout"
+status: "NOT PUBLISHED - follow-up PR authorized"
 base: "main"
-head: "feature/dev1-active-scope"
+head: "feature/workflow-pr-lifecycle"
 last_updated: 2027-01-01
 ---
 
@@ -10,20 +10,20 @@ last_updated: 2027-01-01
 
 ## Readiness decision
 
-**The requested workflow changes are not published.** PR #1 was merged before these changes could be pushed. Its merge does not include this follow-up working-tree diff; a new PR would be required, and no new PR has been created.
+**The requested workflow changes are not yet published.** PR #1 was merged before these changes could be pushed and does not include this workflow-only follow-up. The user has now authorized a separate PR; a fresh branch from current `origin/main` is ready for final verification/review and publication.
 
 ### Readiness gates
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Requested scope | Pass | The user requested updates to all workflow agents, skills, related files, and repeatable PR-creation details. The user chose PR #1, but that PR merged before these changes were published. |
+| Requested scope | Pass | The user requested updates to all workflow agents, skills, related files, and repeatable PR-creation details, and authorized a separate follow-up PR after PR #1 merged. |
 | Product requirements/design/plan | Not applicable to workflow docs | No product implementation is changed. Existing DEV-1 requirements and plan are already included in merged PR #1; they do not authorize a new product scope. |
-| Code review | Pass for workflow/record scope | The expanded-scope Medium publication-record finding was resolved; the narrow follow-up review found no remaining actionable issues. See `code-review.md`. |
-| Verification | Pass | `npm.cmd run test:unit` passed 13/13; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2 after the report correction; `git diff --check` passed. |
-| Branch and worktree | Not ready for a new PR | PR #1's published head was `fea58945ed63f290eb7612b402d4fdee14ed7ea8`; `origin/main` now points at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`. A new PR must use a branch based on current `origin/main`; the current local feature branch is still based on the pre-merge history. |
+| Code review | Pass | Independent review of the exact `origin/main...HEAD` diff plus current report/test changes found no actionable findings. See `code-review.md`; final changes must be committed and the clean branch rechecked before publish. |
+| Verification | Pass | On this fresh-base branch, `npm.cmd run test:unit` passed 13/13, `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests, `npm.cmd run test:quality` passed 2/2, and `git diff --check` passed. |
+| Branch and worktree | Pending final commit | `feature/workflow-pr-lifecycle` is based on current `origin/main` at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`. Commit the final PR record and review, verify clean state, then publish. |
 | CI | No checks reported for PR #1 | `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks. No CI run is claimed for the unpublished follow-up changes. |
 | Secrets and unintended files | Pass for inspected working tree | The changes are workflow docs, a contract test, and reports. `.codemie/` and unrelated workspace settings remain excluded. |
-| Publication | NOT PUBLISHED | PR #1 is **MERGED**; it cannot receive this follow-up. No follow-up PR has been opened. |
+| Publication | NOT PUBLISHED | PR #1 is **MERGED** and cannot receive this follow-up. A new PR is authorized but has not yet been opened. |
 
 ## Draft follow-up PR description — NOT PUBLISHED
 
@@ -51,7 +51,7 @@ This change standardizes activity completion across all workflow agents and skil
 - `.github/skills/structured-code-review/SKILL.md` — commits review-owned artifacts while preserving the no-push/no-PR boundary.
 - `README.md` — documents the repeatable PR publication, read-back, commit, and authorization policy.
 - `shopease-tests/tests/unit/document-contract.test.js` — checks every agent/skill for common completion policy and validates PR publication-record contracts.
-- `code-review.md` — records the independent expanded-scope review and the current publication-record finding/follow-up.
+- `code-review.md` — records the independent exact-branch review and resolution of the earlier publication-record finding.
 - `verification.md` — records actual unit, browser, and report-quality evidence for the expanded workflow contracts.
 - `pr-creation.md` — records PR #1's actual merged state and keeps this follow-up explicitly unpublished.
 
@@ -66,10 +66,9 @@ This change standardizes activity completion across all workflow agents and skil
 
 ### Known Limitations
 
-- Explicitly deferred from DEV-1: Local Storage persistence and recovery, production host/HTTPS/CSP/security headers, browser/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state validation.
-- Only Chromium was exercised; no production deployment, dependency advisory scan, or broad accessibility assessment was performed.
-- Checkout remains a local simulation; no real payment processing or payment credentials are requested.
-- PR #1 is merged and does not contain these follow-up changes. A new PR would require a current-base branch and separate publication authorization.
+- This PR updates workflow documentation and contract tests only; it does not change application behavior.
+- No dependency advisory scan or CI run is claimed. PR #1 had no checks reported; follow-up checks must be verified after PR creation.
+- PR #1 is merged and does not contain these workflow updates; this follow-up must be published as a separate PR.
 
 ### Reviewer Checklist
 
@@ -102,7 +101,7 @@ This change standardizes activity completion across all workflow agents and skil
 
 ### Current follow-up publication
 
-**NOT PUBLISHED.** PR #1 is merged and cannot be updated. The current workflow changes remain local. The next safe step is to create a fresh branch from current `origin/main`, review the corrected record, and open a separate PR only after the user authorizes that new publication. Do not claim the current draft or local commit is part of PR #1.
+**NOT PUBLISHED yet; separate publication authorized.** PR #1 remains **MERGED** and does not include these changes. The workflow update is on `feature/workflow-pr-lifecycle`, based on current `origin/main`; exact-diff review and final verification must pass before publishing. Record the new PR URL, number, state, base/head, published head SHA, and observed checks here after GitHub read-back.
 
 # Historical readiness assessment (2026-12-28)
 

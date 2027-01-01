@@ -1,8 +1,8 @@
 ---
 title: "DEV-1 and workflow closeout verification"
 status: "Complete - active-scope behavior and workflow contracts passed"
-reviewed_implementation_commit: "feature/dev1-active-scope working-tree diff from origin/main"
-review_evidence_commit: "feature/dev1-active-scope working-tree diff from origin/main"
+reviewed_implementation_commit: "feature/workflow-pr-lifecycle follow-up diff from origin/main"
+review_evidence_commit: "feature/workflow-pr-lifecycle follow-up diff from origin/main"
 last_updated: 2027-01-01
 ---
 
@@ -12,7 +12,7 @@ last_updated: 2027-01-01
 
 Verified current in-scope requirements FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004, AC-006–AC-009, including IP-019 trimmed-required checkout validation and the AC-008 modal-closure assertion. Also verified document contracts requiring every workflow agent/skill to commit activity-owned outputs once, run safe Git/terminal commands autonomously, and follow truthful PR publication read-back/status recording.
 
-Verification ran on branch `feature/dev1-active-scope`, based on `origin/main`, against the current expanded PR working-tree diff. The untracked `.codemie/` directory was excluded and left unchanged. User-requested workflow-agent/skill/README updates are included; unrelated workspace settings remain excluded.
+Verification ran on branch `feature/workflow-pr-lifecycle`, based on current `origin/main` at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`, against the workflow-only follow-up diff. The untracked `.codemie/` directory was excluded and left unchanged. User-requested workflow-agent/skill/README updates are included; unrelated workspace settings remain excluded.
 
 The browser checks cover the approved active product requirements. Workflow document checks cover agent/skill completion and PR publication evidence. Explicitly deferred persistence, production deployment/security delivery, compatibility/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state behavior remain excluded from product acceptance.
 
@@ -68,7 +68,7 @@ Requirements, architecture, plan, review, execution, and this report use YAML fr
 
 **Active DEV-1 and workflow-contract verification: PASS.** `npm.cmd run test:unit` passed 13/13; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
 
-This result does not establish full product or production readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment was performed. PR #1 has since been confirmed MERGED, and these workflow follow-up changes are not part of it; GitHub reported no status checks for PR #1.
+This result does not establish full product or production readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment was performed. PR #1 is MERGED and these workflow follow-up changes are not part of it; GitHub reported no status checks for PR #1.
 
 # Prior verification snapshot (2026-12-29)
 

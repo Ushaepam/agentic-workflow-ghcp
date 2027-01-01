@@ -136,5 +136,5 @@ test('PR preparation distinguishes a merged prior PR from the unpublished follow
   assert.match(report, /Result: \*\*MERGED\*\*/);
   assert.match(report, /Published head SHA: `fea58945ed63f290eb7612b402d4fdee14ed7ea8`/);
   assert.match(report, /### Current follow-up publication/);
-  assert.match(report, /### Current follow-up publication[\s\S]*?\*\*NOT PUBLISHED\.?\*\*/);
+  assert.match(report, /### Current follow-up publication[\s\S]*?\*\*NOT PUBLISHED/);
 });
