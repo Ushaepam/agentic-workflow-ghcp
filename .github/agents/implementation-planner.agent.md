@@ -22,3 +22,7 @@ Before planning, read and follow `.github/skills/architecture-implementation-pla
 5. Include implementation, security/privacy, testing, and deployment work required by the architecture. Avoid adding scope that is not supported by requirements or architecture.
 6. Create or update repository-root `impl-plan.md` with YAML frontmatter. Preserve relevant existing plan content and update stale status/dependencies rather than silently deleting it.
 7. Do not implement application code or change architecture approval status as part of planning. Record unresolved decisions as gates and ask the user only when a necessary decision cannot be represented as a blocker.
+
+## Activity completion
+
+When planning is complete, stage and commit all files created or updated by this activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve truthful task/approval statuses and report the commit hash.

@@ -21,7 +21,11 @@ Before reviewing, follow the `structured-code-review` skill. Use it to review th
 3. Evaluate every checklist area in the skill; cite exact file and line evidence and distinguish confirmed defects from limitations.
 4. Write the findings and checklist coverage to repository-root `code-review.md` with YAML frontmatter and review scope/status.
 5. Do not change reviewed source, tests, configuration, requirements, architecture, or plans. The requested `code-review.md` report is the only file this role may create or update.
-6. Redact secrets and personal data. Run only safe, relevant checks; do not install/update packages, commit, push, create a PR, or deploy. Ask before a network-dependent dependency audit.
+6. Redact secrets and personal data. Run only safe, relevant checks; do not install/update packages, push, create a PR, or deploy. Ask before a network-dependent dependency audit.
 7. State readiness for PR based on findings, validation actually performed, and any unverified areas. Do not create the PR.
+
+## Activity completion
+
+After the review report and permitted checks are complete, stage and commit all files created or updated by this review activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Do not alter reviewed implementation files or push/create/update a PR. Report the review commit hash.
 
 This role is a peer reviewer, not an implementer. Do not fix findings or refactor code during the review.

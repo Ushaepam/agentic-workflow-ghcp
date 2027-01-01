@@ -26,7 +26,9 @@ Before changing code:
 - Add or update focused tests for behavior introduced or corrected by the task.
 - Run the smallest existing validation command that covers the change. If validation cannot run, report the reason and do not claim success.
 - Update `impl-plan.md` with `In progress`, `Done`, or `Blocked` and concise evidence only when justified by actual work and test results. Preserve dependency ordering and avoid declaring downstream tasks Ready unless all predecessors are Done and approval gates are closed.
-- Do not approve architecture, resolve product-owner questions, close design findings, deploy, or commit unless the user explicitly authorizes that action.
+- Do not approve architecture, resolve product-owner questions, close design findings, or deploy. After implementation and verification evidence are complete (or a blocker report is finalized), stage and commit all files created or updated by this activity in one commit, excluding unrelated worktree changes.
+
+Run safe, necessary Git or terminal commands yourself with the available execution tool. Never ask the user to execute commands. Do not commit before the authorization/readiness gate permits work. Report the commit hash and actual verification outcome.
 
 ## Stop conditions
 

@@ -162,6 +162,13 @@
         const cartTotal = document.getElementById('cartTotal');
         const searchInput = document.getElementById('searchInput');
 
+        function createElement(tagName, className, text) {
+            const element = document.createElement(tagName);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
         // Initialize App
         function init() {
             renderProducts();
@@ -186,27 +193,37 @@
             });
 
             if (filtered.length === 0) {
-                productGrid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-10">No products found.</p>`;
+                const emptyMessage = createElement('p', 'col-span-full text-center text-gray-500 py-10', 'No products found.');
+                productGrid.replaceChildren(emptyMessage);
                 return;
             }
 
-            productGrid.innerHTML = filtered.map(product => `
-                <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-                    <img src="${product.image}" alt="${product.name}" class="h-48 w-full object-cover">
-                    <div class="p-4 flex flex-col flex-1 justify-between">
-                        <div>
-                            <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wide">${product.category}</span>
-                            <h3 class="font-bold text-lg mt-1 text-gray-800">${product.name}</h3>
-                        </div>
-                        <div class="mt-4 flex items-center justify-between">
-                            <span class="text-xl font-bold text-gray-900">${product.price.toFixed(2)}</span>
-                            <button onclick="addToCart(${product.id})" class="bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
-                                Add to Cart
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            const cards = filtered.map(product => {
+                const card = createElement('div', 'bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden flex flex-col');
+                const image = createElement('img', 'h-48 w-full object-cover');
+                image.src = product.image;
+                image.alt = product.name;
+
+                const body = createElement('div', 'p-4 flex flex-col flex-1 justify-between');
+                const details = createElement('div');
+                details.append(
+                    createElement('span', 'text-xs font-semibold text-indigo-600 uppercase tracking-wide', product.category),
+                    createElement('h3', 'font-bold text-lg mt-1 text-gray-800', product.name)
+                );
+
+                const actions = createElement('div', 'mt-4 flex items-center justify-between');
+                const addButton = createElement('button', 'bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition', 'Add to Cart');
+                addButton.onclick = () => addToCart(product.id);
+                actions.append(
+                    createElement('span', 'text-xl font-bold text-gray-900', product.price.toFixed(2)),
+                    addButton
+                );
+
+                body.append(details, actions);
+                card.append(image, body);
+                return card;
+            });
+            productGrid.replaceChildren(...cards);
         }
 
         // Filter Products by Category
@@ -260,26 +277,43 @@
 
             // Update cart items list
             if (cart.length === 0) {
-                cartItemsList.innerHTML = `<p class="text-center text-gray-500 py-10">Your cart is empty.</p>`;
+                cartItemsList.replaceChildren(
+                    createElement('p', 'text-center text-gray-500 py-10', 'Your cart is empty.')
+                );
                 cartTotal.textContent = '0.00';
                 return;
             }
 
-            cartItemsList.innerHTML = cart.map(item => `
-                <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
-                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-md">
-                    <div class="flex-1 ml-3">
-                        <h4 class="font-semibold text-sm">${item.name}</h4>
-                        <p class="text-sm text-gray-600">${item.price.toFixed(2)}</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600 hover:bg-gray-300">-</button>
-                        <span class="text-sm font-semibold">${item.quantity}</span>
-                        <button onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600 hover:bg-gray-300">+</button>
-                            <button onclick="removeFromCart(${item.id})" class="text-sm">Remove</button>
-                    </div>
-                </div>
-            `).join('');
+            const lines = cart.map(item => {
+                const line = createElement('div', 'flex items-center justify-between bg-gray-50 p-3 rounded-lg');
+                const image = createElement('img', 'w-16 h-16 object-cover rounded-md');
+                image.src = item.image;
+                image.alt = item.name;
+
+                const details = createElement('div', 'flex-1 ml-3');
+                details.append(
+                    createElement('h4', 'font-semibold text-sm', item.name),
+                    createElement('p', 'text-sm text-gray-600', item.price.toFixed(2))
+                );
+
+                const controls = createElement('div', 'flex items-center gap-2');
+                const decrease = createElement('button', 'w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600 hover:bg-gray-300', '-');
+                const increase = createElement('button', 'w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600 hover:bg-gray-300', '+');
+                const remove = createElement('button', 'text-sm', 'Remove');
+                decrease.onclick = () => updateQuantity(item.id, -1);
+                increase.onclick = () => updateQuantity(item.id, 1);
+                remove.onclick = () => removeFromCart(item.id);
+                controls.append(
+                    decrease,
+                    createElement('span', 'text-sm font-semibold', String(item.quantity)),
+                    increase,
+                    remove
+                );
+
+                line.append(image, details, controls);
+                return line;
+            });
+            cartItemsList.replaceChildren(...lines);
 
             // Calculate Total
             const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);

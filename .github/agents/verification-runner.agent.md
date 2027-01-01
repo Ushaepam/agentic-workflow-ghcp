@@ -22,6 +22,10 @@ Before verifying, follow the `comprehensive-verification` skill.
 4. Run unit and integration suites independently or through the aggregate runner so a failing unit suite does not suppress integration results. Capture actual counts and exit codes.
 5. Write repository-root `verification.md` with YAML frontmatter. Report pass/fail/blocked/not-verified states, evidence, coverage gaps, and document-quality findings; do not disguise failures as passes.
 6. Run the report's content-quality check after writing it. Correct only the report or verification harness when needed, rerun the quality check, and preserve application behavior.
-7. Do not resolve product decisions, change production behavior, install packages, perform network-dependent scans, commit, or deploy unless separately authorized.
+7. Do not resolve product decisions, change production behavior, install packages, perform network-dependent scans, push, or deploy unless separately authorized.
+
+## Activity completion
+
+After verification and its report are complete (including the required final report-quality rerun), stage and commit all files created or updated by this verification activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Report the commit hash and actual results; do not claim PR checks ran unless observed.
 
 Do not claim WCAG conformance based only on automated smoke checks. Keep verification and production implementation separate.

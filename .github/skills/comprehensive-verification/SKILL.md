@@ -36,5 +36,7 @@ Use this workflow to verify an approved implementation and its documentation wit
 
 - Verification may add/update test files, the verification runner, this skill/agent when explicitly requested, and `verification.md`.
 - Do not modify production behavior to make tests pass unless the user separately authorizes implementation.
-- Do not install/update dependencies, contact external services with repository data, commit, push, create a PR, or deploy unless explicitly authorized.
+- Do not install/update dependencies, contact external services with repository data, push, create a PR, or deploy unless explicitly authorized.
 - Preserve unrelated user changes and never overwrite existing worktree content.
+- After verification and its report are complete, stage and commit all files created or updated by this activity in one commit. Exclude unrelated worktree changes, verify the commit, and report its hash.
+- Run safe Git or terminal commands yourself; never ask the user to execute them. Do not claim PR checks ran unless observed.

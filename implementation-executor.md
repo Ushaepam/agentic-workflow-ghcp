@@ -1,9 +1,13 @@
 ---
 title: "Implementation Execution Report - DEV-1"
-status: "IP-019 implemented; IP-018 active-scope verification complete"
+status: "IP-021 through IP-024 implemented and verified; ready for human approval"
 selected_tasks:
-  - IP-019
-ready_tasks: []
+  - IP-021
+  - IP-022
+  - IP-023
+  - IP-024
+ready_tasks:
+  - "Implementation stage ready for human approval"
 done_tasks:
    - IP-002
    - IP-003
@@ -15,7 +19,13 @@ done_tasks:
    - IP-009
    - IP-010
    - IP-019
-blocked_tasks: []
+   - IP-020
+   - IP-021
+   - IP-022
+   - IP-023
+   - IP-024
+blocked_tasks:
+  - "No active implementation blockers"
 out_of_scope_items:
   - "IP-011 and IP-012 / DR-002: Local Storage persistence and failure recovery"
   - "IP-013 / DR-003: Production host, HTTPS, CSP, and security headers"
@@ -29,6 +39,30 @@ last_updated: 2027-01-01
 ---
 
 # Implementation Execution Report
+
+## Current execution: IP-020 through IP-024
+
+IP-020 was resolved as the actual run-level gate: the requester explicitly approved this orchestration run, including Implementation Planning and implementation execution. `design-review.md` was not modified and retains its source metadata as required.
+
+### Implemented
+
+- `index.html` — replaced catalog/cart `innerHTML` interpolation with `createElement`, text/attribute assignment, `append`, and `replaceChildren`.
+- `shopease-tests/tests/unit/app-logic.test.js` — added markup-like catalog/cart text-rendering coverage and updated the DOM mock.
+- `shopease-tests/tests/ecommerce.spec.js` — added Chromium regression coverage for text-only rendering.
+- `shopease-tests/tests/unit/document-contract.test.js` — aligned the orchestrator-stage assertion to `Current stage: Implementation`.
+- `impl-plan.md` — recorded IP-020 as resolved and IP-021–IP-024 as Done with actual evidence.
+- `archestrator.md` — moved the run record to the Implementation stage.
+
+### Verification
+
+- Unit/document-contract: **15/15 passed**
+- Chromium: **18/18 passed**
+- Verification report quality: **2/2 passed**
+- Confirmed no `innerHTML`, `insertAdjacentHTML`, or `outerHTML` usage remains in `index.html`.
+
+No full CI, deferred-scope, production deployment, or browser-conformance claim is made.
+
+**Ready for human approval:** Implementation stage only. Review and Verify remain separate human-approved stages.
 
 ## Current execution: IP-019
 
