@@ -1,12 +1,93 @@
 ---
-title: "Pull Request Preparation - DEV-1 ShopEase Workflow"
-status: "NOT READY - SDLC gates failed"
+title: "DEV-1 Active Product Browsing and Simulated Checkout"
+status: "Ready - not yet published"
 base: "main"
-head: "main (working tree contains uncommitted changes)"
-last_updated: 2026-12-28
+head: "feature/dev1-active-scope"
+last_updated: 2027-01-01
 ---
 
-# Pull Request Preparation
+# Current PR preparation
+
+## Readiness decision
+
+**READY to publish after GitHub CLI authentication; no PR has been created yet.** The requested scope is the approved active DEV-1 requirements only. The feature branch is isolated from the earlier workflow-agent changes and excludes explicitly deferred product requirements.
+
+### Readiness gates
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Requirements | Pass | Approved active requirements FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, AC-001–AC-004, and AC-006–AC-009; trimmed-required name/address is a recorded assumption. |
+| Architecture and design review | Pass for active scope | Approved architecture; DR-008 follow-up implemented and verified. Deferred product decisions remain out of scope. |
+| Implementation plan | Pass | IP-019 and IP-018 are Done with current verification evidence. |
+| Code review | Pass for scoped diff | Reviewed `origin/main...HEAD`; the Low modal-closure test gap was fixed, the focused test passed, and the follow-up review marked it resolved. |
+| Verification | Pass for active scope | 10/10 unit/document checks, 17/17 Chromium tests, 2/2 report-quality checks, and clean `git diff --check origin/main...HEAD`. |
+| Branch and worktree | Pass for PR scope | `feature/dev1-active-scope` is a non-base branch based on `origin/main`; worktree will be clean after this readiness record is committed. The `.codemie/` directory remains untracked/ignored and excluded by user direction. |
+| CI | Not applicable / Not Found | No repository-root GitHub Actions workflow exists. The nested `shopease-tests/.github/workflows/playwright.yml` is not an active workflow. Local verification is recorded; no CI run is claimed. Full CI reconciliation remains deferred. |
+| Secrets and unintended files | Pass for scoped diff | The 14-file PR diff was inspected. Earlier agent/skill workflow changes, README/editor settings, and `.codemie/` are excluded. No credentials or payment data were introduced. |
+| Publication | Pending authentication | `gh` is installed and on the user PATH, but `gh auth status` reports no authenticated GitHub host. Authenticate, then create the PR using base `main` and head `feature/dev1-active-scope`. |
+
+## Draft PR description — ready to publish
+
+### Summary
+
+This change delivers the approved active DEV-1 browsing, in-memory cart, and simulated-checkout scope. It adds trimmed-required validation for Full Name and Address and verifies that successful checkout clears the cart and closes the modal, without collecting payment credentials or sending checkout data to a service.
+
+### Changes Made
+
+- `requirements.md` — records the approved active scope, assumptions, and explicit future deferrals.
+- `architecture.md` — documents the approved browser-only architecture and active-scope data flows.
+- `design-review.md` — records DR-008's implementation and verification disposition.
+- `impl-plan.md` — records IP-019 and IP-018 completion evidence.
+- `implementation-executor.md` — records implementation and out-of-scope work.
+- `index.html` — enforces trimmed-required checkout fields and retains transient local-only checkout behavior.
+- `shopease-tests/tests/ecommerce.spec.js` — covers valid checkout modal closure and whitespace-only Full Name/Address rejection.
+- `shopease-tests/tests/verification.spec.js` — verifies active catalog/cart/checkout behavior and containment boundaries.
+- `shopease-tests/tests/static-server.js` — limits the local test server to intended public files.
+- `shopease-tests/tests/unit/app-logic.test.js` — covers cart and invalid-checkout behavior.
+- `shopease-tests/tests/unit/document-contract.test.js` — validates active requirement IDs, plan dependency order, and report structure without requiring deferred items.
+- `code-review.md` — records the exact scoped review and resolved follow-up.
+- `verification.md` — records final active-scope test evidence and limitations.
+- `pr-creation.md` — records this readiness assessment, draft description, and changelog entry.
+
+### Test Evidence
+
+- From `shopease-tests`, `npm.cmd run test:unit` — **10/10 passed** (5 app-logic and 5 active-scope document-contract checks).
+- From `shopease-tests`, `npm.cmd run test:e2e -- --reporter=line` — **17/17 passed** in Chromium.
+- From `shopease-tests`, `npm.cmd run test:quality` — **2/2 passed**, including the final rerun after report updates.
+- Focused valid checkout test — **1/1 passed**, including the modal-hidden assertion.
+- `git diff --check origin/main...HEAD` — passed.
+- CI — **Not Found / not applicable**: no repository-root workflow is configured.
+
+### Known Limitations
+
+- Explicitly deferred: Local Storage persistence and recovery, production host/HTTPS/CSP/security headers, full CI/document-contract reconciliation, browser/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state validation.
+- Only Chromium was exercised; no production deployment, dependency advisory scan, or broad accessibility assessment was performed.
+- Checkout remains a local simulation; no real payment processing or payment credentials are requested.
+- No PR URL exists yet; CLI authentication is required before publication.
+
+### Reviewer Checklist
+
+- [ ] Confirm requirements and acceptance scope, including the trimmed-required assumption.
+- [ ] Review correctness and edge cases for catalog, cart, and simulated checkout.
+- [ ] Review security/privacy boundaries and absence of payment credentials or network transmission.
+- [ ] Review error handling and invalid/empty-cart behavior.
+- [ ] Confirm unit, integration, and report-quality checks and their recorded evidence.
+- [ ] Assess accessibility only against agreed active targets; no conformance claim is made.
+- [ ] Confirm documentation and changelog reflect this active-only scope.
+- [ ] Confirm CI applicability and any required status checks.
+- [ ] Confirm the feature branch diff excludes deferred and unrelated files.
+
+### Changelog entry
+
+**Proposed, not released:** Added active DEV-1 product browsing, in-memory cart behavior, and local simulated checkout with trimmed-required identity fields.
+
+## Publication
+
+No PR has been created. After GitHub CLI authentication, create a PR from `feature/dev1-active-scope` to `main`, then record the PR URL and resulting CI/status checks here.
+
+# Historical readiness assessment (2026-12-28)
+
+The following preparation is retained as historical evidence. Its gate results and scope statements are superseded by the current assessment above.
 
 ## Readiness decision
 

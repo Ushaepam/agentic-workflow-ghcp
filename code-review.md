@@ -3,7 +3,7 @@ title: "Code Review - DEV-1 feature/dev1-active-scope"
 status: "Follow-up complete; no unresolved findings"
 reviewed_commit: "3c778684299e3f5522d9de033ed42c135ec6392"
 base_commit: "bd4707a8ac1ea48b01073023b6b7892ab5c8b6e4"
-follow_up_context: "Narrow review of the valid-checkout modal-close assertion; focused Chromium test passed"
+follow_up_context: "Modal-close assertion separately reviewed and committed as 31dd4a64c00270bb228ca79ebec0999ff97c7b9"
 last_updated: 2027-01-01
 ---
 
@@ -61,7 +61,7 @@ Based on the validated active scope and the resolved finding, the change is **re
 
 ## Narrow follow-up review
 
-- **Follow-up diff context:** At review time, `HEAD` was `3c778684299e3f5522d9de033ed42c135ec6392`; the follow-up diff added one line at `shopease-tests/tests/ecommerce.spec.js:61`: `await expect(page.locator('#checkoutModal')).toBeHidden();`. This follow-up reviewed only that assertion and the surrounding successful checkout test, not the rest of the feature branch.
+- **Follow-up diff context:** At review time, `HEAD` was `3c778684299e3f5522d9de033ed42c135ec6392`; the follow-up diff added one line at `shopease-tests/tests/ecommerce.spec.js:61`: `await expect(page.locator('#checkoutModal')).toBeHidden();`. It was subsequently committed as `31dd4a64c00270bb228ca79ebec0999ff97c7b9`. This follow-up reviewed only that assertion and the surrounding successful checkout test, not the rest of the feature branch.
 - **Assertion result:** The assertion is correctly placed after successful submission and the cart-reset check in the valid checkout test. `toBeHidden()` waits for the modal to become non-visible; the checkout success handler closes it, and the page styles hide the modal when its `hidden` class is present. This directly covers the modal-closure clause of AC-008.
 - **Prior Low finding:** **Resolved.** The added browser assertion is the focused regression check requested in the original finding. No actionable finding was identified in this narrowly scoped follow-up.
 
