@@ -55,6 +55,8 @@ These are local verification results, not GitHub CI results.
 
 ## Publication
 
+**PR stage approval:** Approved 2027-01-01 by explicit user response “approved.” No merge was performed.
+
 - Existing PR: https://github.com/Ushaepam/agentic-workflow-ghcp/pull/2
 - State observed after branch reconciliation: OPEN
 - Base/head observed: `main` / `feature/workflow-pr-lifecycle`
