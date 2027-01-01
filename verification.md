@@ -1,8 +1,10 @@
 ---
 title: "DEV-1 focused verification"
 status: "Complete - active-scope verification passed"
-reviewed_implementation_commit: "09cb846"
-review_evidence_commit: "695d924"
+proposed_base_commit: "5a003fd747b7a250d2f92a261c1aab98b44f4bec"
+reviewed_implementation_commit: "90d8334"
+review_evidence_commit: "90d8334"
+exact_diff_status: "origin/main...HEAD reconciled"
 last_updated: 2027-01-01
 ---
 
@@ -12,7 +14,7 @@ last_updated: 2027-01-01
 
 The verification scope is the approved active DEV-1 implementation: catalog and responsive presentation, search/category filtering, in-memory cart and numeric total, transient checkout fields and checkbox, trimmed required-name/address validation, successful simulated checkout, and empty-cart abort. Evidence reviewed included `requirements.md`, `design-review.md`, `architecture.md`, `impl-plan.md`, `code-review.md`, `implementation-executor.md`, `index.html`, test configuration, package manifests, and lockfiles.
 
-The implementation diff was base `5174b7c` / head `09cb846`; the code-review evidence commit is `695d924`. Repository status was inspected. The only pre-existing verification-activity change was `archestrator.md`; it is included for the Verify-stage record. No unrelated worktree content was overwritten.
+The exact proposed diff is base `5a003fd747b7a250d2f92a261c1aab98b44f4bec` / head `90d8334` at reconciliation. The 31-path diff includes workflow lifecycle files and approved DEV-1 implementation/documentation changes. Repository status was inspected and reconciliation changes are limited to workflow-owned records and tests.
 
 Explicitly deferred scope remains unverified and unchanged: Local Storage persistence, production hosting/HTTPS/CSP, full CI/document reconciliation, browser/viewport/accessibility targets, measurable filtering latency, production catalog source, currency/commercial rules, badge semantics, and checkbox checked-state.
 

@@ -46,7 +46,7 @@ After each stage, report its result, evidence, files, test outcomes, and unresol
 | Implementation | Approved | 2027-01-01 — Explicit user approval received: “please proceed.” The implementation was committed and verified; implementation is now approved for Code Review. |
 | Review | Approved | 2027-01-01 — Explicit user approval received: “Please proceed.” The code review was committed and is now approved for Verification. |
 | Verify | Approved | 2027-01-01 — Explicit user approval received: “Please rpoceed for PR creation.” The Verification stage was approved and is now authorized for PR creation. |
-| PR creation | In progress | 2027-01-01 — Resolving exact-diff review, verification, scope reconciliation, and publication evidence. |
+| PR creation | Ready for publication check | 2027-01-01 — Design Review status reconciled; exact-diff code review and verification evidence refreshed; 31-path scope is explicitly confirmed. Publication remains dependent on authenticated GitHub access. |
 
 - Feature/story: JIRA DEV-1 - Online Product Browsing and Seamless Checkout.
 - Current stage: PR creation.
@@ -60,9 +60,9 @@ After each stage, report its result, evidence, files, test outcomes, and unresol
 - Verification evidence: Unit/document-contract passed 15/15, Chromium passed 18/18, and report-quality passed 2/2. The initial unit run passed 14/15 and exposed a stale orchestrator-stage assertion that expected Implementation instead of Verify; the harness assertion and Verify-stage record were reconciled without changing application behavior.
 - Artifacts for this stage: `index.html`, focused unit/browser tests, `impl-plan.md`, `implementation-executor.md`, `code-review.md`, `verification.md`, and `archestrator.md`.
 - Unresolved items: Preserved future deferrals include persistence/recovery, production hosting/security delivery, full CI/document reconciliation, browser/accessibility targets, measurable filtering latency, production catalog source, currency/commercial rules, badge semantics, and checkbox checked-state.
-- Ready-for-human-approval: In progress — exact-diff review and verification refresh are being reconciled.
-- Pre-PR commit/worktree check: Passed for the precheck head d6da5e90; all reconciliation changes will be committed before re-evaluation.
-- Final PR outcome: Pending independent PR readiness re-evaluation.
+- Ready-for-human-approval: PR publication check is ready, but remains blocked from publication by unavailable authenticated GitHub tooling.
+- Pre-PR commit/worktree check: Final reconciliation commit is being created; worktree must remain clean before publication re-evaluation.
+- Final PR outcome: Existing PR #2 remains unmodified; no checks reported in the prior read-back.
 
 ## Required closeout
 
