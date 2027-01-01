@@ -185,5 +185,5 @@ test('workflow orchestrator has frontmatter, fixed serial stages, approval gates
     assert.match(agent, new RegExp(`^  - ${stage}$`, 'm'), `${stage} must be allowlisted for agent invocation`);
   }
   assert.match(agent, /do not run stages concurrently/i);
-  assert.match(record, /Current stage: Implementation/);
+  assert.match(record, /Current stage: Verify/);
 });
