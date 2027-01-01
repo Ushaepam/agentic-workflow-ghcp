@@ -108,7 +108,7 @@ This change standardizes activity completion across all workflow agents and skil
 - Result: **OPEN**, not merged.
 - Base/head: `main` / `feature/workflow-pr-lifecycle`.
 - Initial published head SHA: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765` (21 files; 235 additions, 147 deletions).
-- Latest verified head SHA: `8eef5ba289b97f55d4e85e2d87f491976d4d0d23` (24 files; 495 additions, 145 deletions).
+- Latest full GitHub metadata read-back before this record refresh: `0bfe20a06129c1fd1f4bd754cb9543bd374e096e` (24 files; 497 additions, 145 deletions).
 - Checks: `gh pr checks 2 --repo Ushaepam/agentic-workflow-ghcp` reported no checks; no CI pass is claimed.
 - GitHub read-back confirmed the title, OPEN state, base/head, latest head SHA, and file count.
 
