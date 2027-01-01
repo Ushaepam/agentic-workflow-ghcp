@@ -27,3 +27,5 @@ In PowerShell environments where script execution is restricted, use `npm.cmd` a
 ## Pull request readiness
 
 The **Pull Request Preparer** custom agent uses `.github/skills/pull-request-readiness/SKILL.md`. It reads the requirements, design, implementation, review, verification, and Git/CI evidence, then writes the proposed description and changelog entry to `pr-creation.md`. It must not publish a PR while any required gate is blocked or failing.
+
+For every PR, the preparer verifies the exact repository/base/head/diff and recorded evidence before publication, then reads the created or updated PR back from GitHub. The PR record includes the URL, number, state, base/head, published head commit, and observed checks (including an explicit "no checks reported" result when applicable). After the final record is ready, workflow agents commit their activity-owned files together in one commit, exclude unrelated changes, and push only when authorized for that PR branch. Agents run safe Git/terminal commands themselves rather than asking users to execute them.

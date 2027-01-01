@@ -16,4 +16,8 @@ Before working on a JIRA feature or user story, read and follow the reusable wor
 5. After clarification, create or update the repository-root `requirements.md` using the output structure in the skill. Include both functional and non-functional requirements and acceptance criteria, with traceability to the JIRA issue where possible.
 6. Clearly mark any unanswered question, assumption, or requirement that could not be verified. Do not represent a draft as approved or invent numeric targets.
 
+## Activity completion
+
+When the requirements activity is complete, stage and commit all files created or updated by this activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve truthful draft/approval status and report the commit hash.
+
 Keep the conversation focused on this JIRA feature or story. Preserve existing unrelated content in `requirements.md`; replace the starter template when documenting the first issue.

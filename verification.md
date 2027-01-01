@@ -1,20 +1,20 @@
 ---
-title: "DEV-1 Verify — Active scope after IP-019"
-status: "Complete - active-scope unit and Chromium checks passed"
-reviewed_implementation_commit: "31dd4a64c00270bb228ca79ebec0999ff97c7b9"
-review_evidence_commit: "31dd4a64c00270bb228ca79ebec0999ff97c7b9"
+title: "DEV-1 and workflow closeout verification"
+status: "Complete - active-scope behavior and workflow contracts passed"
+reviewed_implementation_commit: "feature/dev1-active-scope working-tree diff from origin/main"
+review_evidence_commit: "feature/dev1-active-scope working-tree diff from origin/main"
 last_updated: 2027-01-01
 ---
 
-# Current verification: DEV-1 IP-018
+# Current verification: DEV-1 and workflow closeout updates
 
 ## Scope and evidence
 
-Verified current in-scope requirements FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004, AC-006–AC-009, including IP-019 trimmed-required checkout validation and the AC-008 modal-closure assertion. The tested implementation and active-scope documentation are commit `31dd4a64c00270bb228ca79ebec0999ff97c7b9`.
+Verified current in-scope requirements FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004, AC-006–AC-009, including IP-019 trimmed-required checkout validation and the AC-008 modal-closure assertion. Also verified document contracts requiring every workflow agent/skill to commit activity-owned outputs once, run safe Git/terminal commands autonomously, and follow truthful PR publication read-back/status recording.
 
-Verification ran on branch `feature/dev1-active-scope`, based on `origin/main`. The untracked `.codemie/` directory was excluded and left unchanged. Earlier workflow-agent, README, and VS Code workspace changes are excluded from this branch and the requested PR scope.
+Verification ran on branch `feature/dev1-active-scope`, based on `origin/main`, against the current expanded PR working-tree diff. The untracked `.codemie/` directory was excluded and left unchanged. User-requested workflow-agent/skill/README updates are included; unrelated workspace settings remain excluded.
 
-The checks cover the approved active requirements only. Explicitly deferred persistence, production deployment/security delivery, full document-contract reconciliation/CI, compatibility/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state behavior were excluded from acceptance.
+The browser checks cover the approved active product requirements. Workflow document checks cover agent/skill completion and PR publication evidence. Explicitly deferred persistence, production deployment/security delivery, compatibility/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state behavior remain excluded from product acceptance.
 
 ## Unit test results
 
@@ -23,9 +23,9 @@ The checks cover the approved active requirements only. Explicitly deferred pers
 
 | Result | Count | Details |
 |---|---:|---|
-| Passed | 10 | All 5 app-logic tests and 5 active-scope document-contract checks. |
+| Passed | 13 | All 5 app-logic tests and 8 document-contract checks, including all workflow agent/skill files, PR publication policy, and merged-vs-unpublished record consistency. |
 | Failed | 0 | No failures observed. |
-| Total | 10 | Node unit and active-scope document-contract suite. |
+| Total | 13 | Node unit and workflow/document-contract suite. |
 
 **Focused command:** `node --test tests/unit/app-logic.test.js` (working directory: `shopease-tests`) passed **5/5**.
 
@@ -53,22 +53,22 @@ Checkout tests used ordinary sample name/address values, whitespace-only validat
 
 ## Document content quality
 
-Requirements, architecture, plan, review, execution, and this report use YAML frontmatter. Active requirement IDs are FR-001–FR-006 and FR-008–FR-012; NFR-001–NFR-002; AC-001–AC-004 and AC-006–AC-009. The focused document-contract tests validate active IDs, task dependencies, and report status without requiring deferred IDs or tasks. `impl-plan.md` keeps explicitly deferred items outside active tasks and dependencies. No repository-root GitHub Actions workflow exists; the nested Playwright YAML is not an active workflow, so no CI result is claimed.
+Requirements, architecture, plan, review, execution, and this report use YAML frontmatter. Active requirement IDs are FR-001–FR-006 and FR-008–FR-012; NFR-001–NFR-002; AC-001–AC-004 and AC-006–AC-009. The document-contract tests validate active IDs, task dependencies, report status, all workflow agent/skill closeout policies, and the repeatable PR publication process without requiring deferred product IDs or tasks. `impl-plan.md` keeps explicitly deferred items outside active tasks and dependencies. No repository-root GitHub Actions workflow exists; the nested Playwright YAML is not an active workflow, and GitHub reports no PR checks, so no CI result is claimed.
 
-**Report-quality check:** `npm.cmd run test:quality` (working directory: `shopease-tests`) passed **2/2**, exit code **0**, on the final-report draft. The same command will be rerun after recording this result.
+**Report-quality check:** `npm.cmd run test:quality` (working directory: `shopease-tests`) passed **2/2**, exit code **0**, against this report content.
 
 ## Findings and blockers
 
-1. **In-scope behavior:** all 5 app-logic tests, 5 active-scope document-contract checks, and 17 Chromium integration tests passed, including whitespace-only validation for both fields and successful checkout modal closure.
-2. **Document contracts:** tests validate the active requirements and plan shape; full reconciliation of every deferred document contract remains out of scope.
+1. **In-scope behavior:** all 5 app-logic tests, 8 document-contract checks, and 17 Chromium integration tests passed, including whitespace-only validation for both fields and successful checkout modal closure.
+2. **Workflow contracts:** all discovered agent and skill files contain the activity-owned one-commit and autonomous Git/terminal policy; PR readiness specifies read-back metadata and honest missing-check status.
 3. **Deferred scope:** no persistence, production deployment/security-header delivery, CI gate, compatibility/accessibility target, quantitative performance target, catalog/commercial policy, or checkbox checked-state claim is verified.
 4. **Other limitations:** only Chromium was run; no dependency advisory scan, production deployment, or broad accessibility assessment was performed. No repository-root CI workflow was found.
 
 ## Final verification status
 
-**IP-018 active-scope verification: PASS.** `npm.cmd run test:unit` passed 10/10 active logic and document-contract checks; the Chromium integration suite passed 17/17; and the report-quality check passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
+**Active DEV-1 and workflow-contract verification: PASS.** `npm.cmd run test:unit` passed 13/13; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
 
-This result does not establish full product, production, or PR readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment or PR was performed.
+This result does not establish full product or production readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment was performed. PR #1 has since been confirmed MERGED, and these workflow follow-up changes are not part of it; GitHub reported no status checks for PR #1.
 
 # Prior verification snapshot (2026-12-29)
 

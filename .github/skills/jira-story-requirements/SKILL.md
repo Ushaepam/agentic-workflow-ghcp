@@ -91,3 +91,7 @@ Use this structure for each feature or story; omit a section only when it is gen
 ```
 
 For initial elicitation, leave unknown fields visibly marked as `Not provided`, `Not specified`, or `Pending clarification`; never make up a story key or claim approval.
+
+## Activity completion
+
+When the requirements activity is complete, stage and commit all files created or updated by that activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve truthful draft/approval status and report the commit hash.

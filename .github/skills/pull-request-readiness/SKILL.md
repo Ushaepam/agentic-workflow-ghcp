@@ -67,8 +67,22 @@ Write a concise user-facing entry grounded in actual changes. Follow the reposit
 
 ## Publish and record
 
-- Inspect the exact diff and destination repository/branch before opening the PR.
+- Before publication, inspect the exact diff, repository, base/head branches, latest head commit, and worktree. Confirm intended changes are committed and unrelated/untracked files are excluded.
 - Use only the available authenticated GitHub integration. Never place tokens or credentials in files, shell history, URLs, logs, or PR text.
-- Create the PR only after every gate passes. Record its URL, base/head, CI evidence, and publication result in `pr-creation.md`.
-- If no authenticated create-PR capability is available, leave the complete validated description ready for manual use and state that no PR was created.
+- Create the PR only after every gate passes. Do not claim publication until GitHub confirms it. Immediately read the PR back and record in `pr-creation.md`: repository, number, URL, title, state (Draft/Open), base/head, published head SHA, publication outcome, and check results. Distinguish "no checks reported" from passing CI; link actual runs when present.
+- If an existing PR is explicitly in scope for an update, verify its current repository/number/base/head before changing it, update only the authorized PR/branch, then read it back and record the resulting state and checks.
+- If no authenticated create-PR capability is available or publication fails, leave the complete validated description marked NOT PUBLISHED, record the actual failure, and state that no PR was created. Do not fabricate a URL or check result.
 - Do not merge, bypass protections, deploy, or amend commits as part of PR creation unless separately authorized.
+- After PR preparation/publication and the final record are complete, stage and commit all files created or updated by this activity in one commit. Exclude unrelated worktree changes, verify the commit and clean state, and report its hash. If the branch is an authorized PR head, push the commit, verify the remote head SHA, and refresh check status; do not push unrelated changes.
+- Run safe, necessary Git or terminal commands yourself with the available execution tool. Never ask the user to execute commands. If command execution is unavailable, report the limitation without asking the user to run commands.
+
+## Repeatable publication checklist
+
+For every PR, whether new or an explicitly authorized update:
+
+1. Reconcile approved scope with the exact base-to-head diff and enumerate every changed file in the PR body.
+2. Verify branch, destination repository, authentication, clean worktree, latest commit, and required review/test/document gates.
+3. Use accurate, complete PR content: 2-3 sentence summary; per-file changes; exact test commands and observed counts; known limitations and Not Found items; actionable reviewer checklist; user-facing changelog entry.
+4. Publish, then independently read back the PR metadata and status. Capture URL, number, state, base/head, head SHA, and check state in `pr-creation.md`.
+5. Commit the final record and any other activity-owned deliverables together once; push only to the authorized PR branch. Verify the pushed SHA and worktree. Report missing checks as missing, not as success.
+6. Do not merge or claim readiness/CI beyond evidence actually observed. If publication fails, retain truthful NOT PUBLISHED status and the actionable failure.

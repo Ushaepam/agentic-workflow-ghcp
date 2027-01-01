@@ -98,3 +98,43 @@ test('implementation executor report distinguishes completed Ready tasks from de
   assert.match(report, /Implemented only `IP-002` through `IP-010`/);
   assert.match(report, /Deferred gates remain unimplemented/);
 });
+
+test('all workflow agents and skills commit activity-owned outputs and execute Git commands autonomously', () => {
+  const agentsDirectory = path.join(repositoryRoot, '.github', 'agents');
+  const skillsDirectory = path.join(repositoryRoot, '.github', 'skills');
+  const workflowFiles = [
+    ...fs.readdirSync(agentsDirectory)
+      .filter(file => file.endsWith('.agent.md'))
+      .map(file => path.join('.github', 'agents', file)),
+    ...fs.readdirSync(skillsDirectory)
+      .map(directory => path.join(skillsDirectory, directory, 'SKILL.md'))
+      .filter(file => fs.existsSync(file))
+      .map(file => path.relative(repositoryRoot, file)),
+  ];
+
+  assert.ok(workflowFiles.length > 0, 'workflow agents and skills must be discoverable');
+  for (const file of workflowFiles) {
+    const text = read(file);
+    assert.match(text, /commit all files created or updated/i, `${file} must commit its activity-owned outputs`);
+    assert.match(text, /never ask the user to execute/i, `${file} must run safe Git/terminal commands autonomously`);
+  }
+});
+
+test('PR readiness defines a repeatable publish, read-back, and truthful status record', () => {
+  const skill = read('.github/skills/pull-request-readiness/SKILL.md');
+  assert.match(skill, /read the PR back/i);
+  assert.match(skill, /published head SHA/i);
+  assert.match(skill, /no checks reported/i);
+  assert.match(skill, /NOT PUBLISHED/);
+  assert.match(skill, /Repeatable publication checklist/);
+  assert.match(skill, /verify the remote head SHA/i);
+});
+
+test('PR preparation distinguishes a merged prior PR from the unpublished follow-up scope', () => {
+  const report = read('pr-creation.md').split('# Historical readiness assessment')[0];
+  assert.match(report, /### Previous publication: PR #1/);
+  assert.match(report, /Result: \*\*MERGED\*\*/);
+  assert.match(report, /Published head SHA: `fea58945ed63f290eb7612b402d4fdee14ed7ea8`/);
+  assert.match(report, /### Current follow-up publication/);
+  assert.match(report, /### Current follow-up publication[\s\S]*?\*\*NOT PUBLISHED\.?\*\*/);
+});

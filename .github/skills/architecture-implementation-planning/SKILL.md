@@ -48,3 +48,7 @@ Create or update repository-root `impl-plan.md`. Begin the file with YAML frontm
 - Priority reflects risk and dependency criticality, not merely file order.
 - Tasks are verifiable, scoped, and traceable.
 - The plan does not claim that code, tests, approvals, or deployment work have already occurred.
+
+## Activity completion
+
+When planning is complete, stage and commit all files created or updated by that activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve truthful task/approval statuses and report the commit hash.

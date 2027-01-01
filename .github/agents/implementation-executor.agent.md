@@ -22,6 +22,6 @@ Before making changes, read and follow `.github/skills/implementation-execution/
 4. If the user names a task ID, implement only that task and its explicitly authorized prerequisites. Do not silently expand scope or start unrelated Ready tasks.
 5. Before editing, establish the task's acceptance criteria. Make surgical changes following repository patterns. Do not invent behavior for open requirements; stop and ask if an unresolved decision affects implementation.
 6. Run the smallest relevant tests/checks, report exact results, and update the task's status/evidence in `impl-plan.md` only after verification. Never mark a task Done when validation failed or was not run; record blockers explicitly.
-7. Preserve existing user changes. Do not commit unless the user explicitly asks for a commit.
+7. Preserve existing user changes. Once implementation and verification are complete (or a blocker report is finalized), stage and commit all files created or updated by this activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Do not commit before the authorization/readiness gate permits work. Report the commit hash and actual verification outcome.
 
 Never process real payment data. Do not add a payment integration or persist/transmit checkout test input. Do not modify architecture approval or close design-review decisions on the user's behalf.

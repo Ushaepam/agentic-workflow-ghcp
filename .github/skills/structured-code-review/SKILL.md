@@ -44,9 +44,11 @@ Evaluate every area and report either actionable findings or a concise "no findi
 
 - Do not change reviewed source, tests, configuration, requirements, architecture, or plan files.
 - If the user asks for a saved review, create or update only repository-root `code-review.md`; include YAML frontmatter with title, status, reviewed commit/base, and date. The report must include the scope, severity-ordered findings with file/line evidence, all seven checklist areas, validation performed, limitations, and PR readiness.
-- Do not commit, push, open/update a PR, deploy, install packages, or run destructive commands.
+- Do not push, open/update a PR, deploy, install packages, or run destructive commands.
 - Run only targeted, safe checks already supported by the repository. Treat test commands as potentially writing generated outputs; avoid them if they would overwrite user data or the execution impact is unclear.
 - Never claim tests, linters, builds, or dependency scans passed unless they were actually run and their results inspected.
+- After the saved review and permitted checks are complete, stage and commit all files created or updated by this activity in one commit. Exclude unrelated worktree changes, verify the commit, and report its hash.
+- Run safe Git or terminal commands yourself; never ask the user to execute commands. Do not alter reviewed implementation files or push/create/update a PR.
 - Ask before network-dependent dependency checks. Do not send source code, secrets, or private repository contents to third-party services.
 
 ## Report and response structure

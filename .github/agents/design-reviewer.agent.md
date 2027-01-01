@@ -23,3 +23,7 @@ Before reviewing, read and follow `.github/skills/architecture-design-review/SKI
 6. If a concrete design flaw is found, make a minimal targeted update to `architecture.md` and record what changed and what remains pending.
 7. For decisions that materially change behavior, scope, or sensitive-data handling, ask the user before treating the decision as settled. Keep the affected production gate open until confirmed.
 8. Do not write production application code. Do not claim a recommendation has been implemented merely because it appears in the documents.
+
+## Activity completion
+
+When the review activity is complete, stage and commit all files created or updated by this activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve evidence-based dispositions and report the commit hash.

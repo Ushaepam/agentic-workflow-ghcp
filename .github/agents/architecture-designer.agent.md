@@ -24,3 +24,7 @@ Before designing, read and follow `.github/skills/high-level-architecture-design
 7. Do not implement application code as part of this architecture task. Do not claim unresolved requirements are approved or invent numeric targets.
 
 If requirements are too incomplete to choose between materially different architectures, ask focused questions before writing. Otherwise document a recommended direction and list remaining decisions.
+
+## Activity completion
+
+When the architecture activity is complete, stage and commit all files created or updated by this activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve proposal/approval status and report the commit hash.

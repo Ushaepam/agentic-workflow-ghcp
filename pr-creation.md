@@ -1,95 +1,108 @@
 ---
-title: "DEV-1 Active Product Browsing and Simulated Checkout"
-status: "Created - OPEN"
+title: "Repeatable workflow-agent and PR closeout"
+status: "Follow-up NOT PUBLISHED (PR #1 merged)"
 base: "main"
 head: "feature/dev1-active-scope"
 last_updated: 2027-01-01
 ---
 
-# Current PR preparation
+# Current follow-up PR preparation
 
 ## Readiness decision
 
-**PR created and OPEN.** The requested scope is the approved active DEV-1 requirements only. The feature branch is isolated from the earlier workflow-agent changes and excludes explicitly deferred product requirements.
+**The requested workflow changes are not published.** PR #1 was merged before these changes could be pushed. Its merge does not include this follow-up working-tree diff; a new PR would be required, and no new PR has been created.
 
 ### Readiness gates
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Requirements | Pass | Approved active requirements FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, AC-001–AC-004, and AC-006–AC-009; trimmed-required name/address is a recorded assumption. |
-| Architecture and design review | Pass for active scope | Approved architecture; DR-008 follow-up implemented and verified. Deferred product decisions remain out of scope. |
-| Implementation plan | Pass | IP-019 and IP-018 are Done with current verification evidence. |
-| Code review | Pass for scoped diff | Reviewed `origin/main...HEAD`; the Low modal-closure test gap was fixed, the focused test passed, and the follow-up review marked it resolved. |
-| Verification | Pass for active scope | 10/10 unit/document checks, 17/17 Chromium tests, 2/2 report-quality checks, and clean `git diff --check origin/main...HEAD`. |
-| Branch and worktree | Pass for PR scope | `feature/dev1-active-scope` is a non-base branch based on `origin/main`; worktree will be clean after this readiness record is committed. The `.codemie/` directory remains untracked/ignored and excluded by user direction. |
-| CI | No checks reported | `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks on the branch. No repository-root GitHub Actions workflow exists; the nested `shopease-tests/.github/workflows/playwright.yml` is not active. Local verification is recorded; no CI run is claimed. |
-| Secrets and unintended files | Pass for scoped diff | The 14-file PR diff was inspected. Earlier agent/skill workflow changes, README/editor settings, and `.codemie/` are excluded. No credentials or payment data were introduced. |
-| Publication | Pass | PR [#1](https://github.com/Ushaepam/agentic-workflow-ghcp/pull/1) is OPEN with base `main` and head `feature/dev1-active-scope`. |
+| Requested scope | Pass | The user requested updates to all workflow agents, skills, related files, and repeatable PR-creation details. The user chose PR #1, but that PR merged before these changes were published. |
+| Product requirements/design/plan | Not applicable to workflow docs | No product implementation is changed. Existing DEV-1 requirements and plan are already included in merged PR #1; they do not authorize a new product scope. |
+| Code review | Pass for workflow/record scope | The expanded-scope Medium publication-record finding was resolved; the narrow follow-up review found no remaining actionable issues. See `code-review.md`. |
+| Verification | Pass | `npm.cmd run test:unit` passed 13/13; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2 after the report correction; `git diff --check` passed. |
+| Branch and worktree | Not ready for a new PR | PR #1's published head was `fea58945ed63f290eb7612b402d4fdee14ed7ea8`; `origin/main` now points at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`. A new PR must use a branch based on current `origin/main`; the current local feature branch is still based on the pre-merge history. |
+| CI | No checks reported for PR #1 | `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks. No CI run is claimed for the unpublished follow-up changes. |
+| Secrets and unintended files | Pass for inspected working tree | The changes are workflow docs, a contract test, and reports. `.codemie/` and unrelated workspace settings remain excluded. |
+| Publication | NOT PUBLISHED | PR #1 is **MERGED**; it cannot receive this follow-up. No follow-up PR has been opened. |
 
-## PR description
+## Draft follow-up PR description — NOT PUBLISHED
 
 ### Summary
 
-This change delivers the approved active DEV-1 browsing, in-memory cart, and simulated-checkout scope. It adds trimmed-required validation for Full Name and Address and verifies that successful checkout clears the cart and closes the modal, without collecting payment credentials or sending checkout data to a service.
+This change standardizes activity completion across all workflow agents and skills: each commits only its own created or updated files once and runs safe Git/terminal commands without asking the user. It also makes PR publication repeatable and auditable by requiring exact-scope checks, GitHub read-back, complete publication metadata, truthful no-check/failure reporting, and authorized branch updates.
 
 ### Changes Made
 
-- `requirements.md` — records the approved active scope, assumptions, and explicit future deferrals.
-- `architecture.md` — documents the approved browser-only architecture and active-scope data flows.
-- `design-review.md` — records DR-008's implementation and verification disposition.
-- `impl-plan.md` — records IP-019 and IP-018 completion evidence.
-- `implementation-executor.md` — records implementation and out-of-scope work.
-- `index.html` — enforces trimmed-required checkout fields and retains transient local-only checkout behavior.
-- `shopease-tests/tests/ecommerce.spec.js` — covers valid checkout modal closure and whitespace-only Full Name/Address rejection.
-- `shopease-tests/tests/verification.spec.js` — verifies active catalog/cart/checkout behavior and containment boundaries.
-- `shopease-tests/tests/static-server.js` — limits the local test server to intended public files.
-- `shopease-tests/tests/unit/app-logic.test.js` — covers cart and invalid-checkout behavior.
-- `shopease-tests/tests/unit/document-contract.test.js` — validates active requirement IDs, plan dependency order, and report structure without requiring deferred items.
-- `code-review.md` — records the exact scoped review and resolved follow-up.
-- `verification.md` — records final active-scope test evidence and limitations.
-- `pr-creation.md` — records this readiness assessment, draft description, and changelog entry.
+- `.github/agents/architecture-designer.agent.md` — commits activity-owned architecture deliverables once and runs Git/terminal commands autonomously.
+- `.github/agents/code-reviewer.agent.md` — commits the completed review report while preserving the reviewer’s no-push/no-PR boundary.
+- `.github/agents/design-reviewer.agent.md` — commits activity-owned design-review deliverables once.
+- `.github/agents/implementation-executor.agent.md` — commits implementation/report files after authorization and verification, without prompting for terminal execution.
+- `.github/agents/implementation-planner.agent.md` — commits activity-owned planning deliverables once.
+- `.github/agents/jira-requirements.agent.md` — commits requirements deliverables once while preserving draft/approval truth.
+- `.github/agents/pull-request-preparer.agent.md` — verifies PR preconditions and read-back metadata, records truthful check status, then commits and pushes only within authorized scope.
+- `.github/agents/verification-runner.agent.md` — commits completed verification artifacts and reports observed outcomes only.
+- `.github/skills/architecture-design-review/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
+- `.github/skills/architecture-implementation-planning/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
+- `.github/skills/comprehensive-verification/SKILL.md` — adds activity-owned commit and truthful PR-check handling.
+- `.github/skills/high-level-architecture-design/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
+- `.github/skills/implementation-execution/SKILL.md` — aligns the implementation closeout with the one-commit activity policy.
+- `.github/skills/jira-story-requirements/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
+- `.github/skills/pull-request-readiness/SKILL.md` — defines exact publication metadata, read-back, no-check reporting, failure behavior, and a repeatable checklist for each PR.
+- `.github/skills/structured-code-review/SKILL.md` — commits review-owned artifacts while preserving the no-push/no-PR boundary.
+- `README.md` — documents the repeatable PR publication, read-back, commit, and authorization policy.
+- `shopease-tests/tests/unit/document-contract.test.js` — checks every agent/skill for common completion policy and validates PR publication-record contracts.
+- `code-review.md` — records the independent expanded-scope review and the current publication-record finding/follow-up.
+- `verification.md` — records actual unit, browser, and report-quality evidence for the expanded workflow contracts.
+- `pr-creation.md` — records PR #1's actual merged state and keeps this follow-up explicitly unpublished.
 
 ### Test Evidence
 
-- From `shopease-tests`, `npm.cmd run test:unit` — **10/10 passed** (5 app-logic and 5 active-scope document-contract checks).
+- From `shopease-tests`, `npm.cmd run test:unit` — **13/13 passed** (5 app-logic and 8 document-contract checks).
 - From `shopease-tests`, `npm.cmd run test:e2e -- --reporter=line` — **17/17 passed** in Chromium.
-- From `shopease-tests`, `npm.cmd run test:quality` — **2/2 passed**, including the final rerun after report updates.
+- From `shopease-tests`, `npm.cmd run test:quality` — **2/2 passed** after the verification-report correction.
 - Focused valid checkout test — **1/1 passed**, including the modal-hidden assertion.
-- `git diff --check origin/main...HEAD` — passed.
-- CI — `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported **no checks** on the branch; no repository-root workflow is configured.
+- `git diff --check` — passed for the current working tree.
+- CI — no CI result is available for this follow-up; PR #1 had no checks reported and is now merged.
 
 ### Known Limitations
 
-- Explicitly deferred: Local Storage persistence and recovery, production host/HTTPS/CSP/security headers, full CI/document-contract reconciliation, browser/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state validation.
+- Explicitly deferred from DEV-1: Local Storage persistence and recovery, production host/HTTPS/CSP/security headers, browser/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state validation.
 - Only Chromium was exercised; no production deployment, dependency advisory scan, or broad accessibility assessment was performed.
 - Checkout remains a local simulation; no real payment processing or payment credentials are requested.
-- No GitHub status checks are configured/reported for this branch; local verification results above are not CI results.
+- PR #1 is merged and does not contain these follow-up changes. A new PR would require a current-base branch and separate publication authorization.
 
 ### Reviewer Checklist
 
-- [ ] Confirm requirements and acceptance scope, including the trimmed-required assumption.
-- [ ] Review correctness and edge cases for catalog, cart, and simulated checkout.
-- [ ] Review security/privacy boundaries and absence of payment credentials or network transmission.
-- [ ] Review error handling and invalid/empty-cart behavior.
+- [ ] Confirm the exact approved workflow-only diff and that every changed file is listed.
+- [ ] Confirm activity-owned files are committed together once and unrelated changes are excluded.
+- [ ] Verify agents preserve requirements/approval gates and do not invent completion evidence.
+- [ ] Review security/privacy boundaries, credentials handling, and safe Git operation.
+- [ ] Verify publication failure and missing-check states are reported truthfully.
 - [ ] Confirm unit, integration, and report-quality checks and their recorded evidence.
-- [ ] Assess accessibility only against agreed active targets; no conformance claim is made.
-- [ ] Confirm documentation and changelog reflect this active-only scope.
-- [ ] Confirm CI applicability and any required status checks.
-- [ ] Confirm the feature branch diff excludes deferred and unrelated files.
+- [ ] Confirm accessibility is not claimed for these non-UI workflow changes.
+- [ ] Confirm documentation/changelog match the workflow-agent and PR lifecycle scope.
+- [ ] Confirm CI applicability and distinguish no checks from passing checks.
+- [ ] Confirm no PR is claimed published until GitHub read-back verifies its metadata.
 
 ### Changelog entry
 
-**Proposed, not released:** Added active DEV-1 product browsing, in-memory cart behavior, and local simulated checkout with trimmed-required identity fields.
+**Proposed, not released:** Standardized workflow-agent closeout commits and documented repeatable, evidence-backed PR publication.
 
 ## Publication
 
-Created and published as [Ushaepam/agentic-workflow-ghcp#1](https://github.com/Ushaepam/agentic-workflow-ghcp/pull/1).
+### Previous publication: PR #1
 
-- Result: **OPEN**, not merged.
-- Base: `main`.
-- Head: `feature/dev1-active-scope`, pushed to `origin`.
-- GitHub CLI confirmed the PR contains 14 files (1,203 additions and 676 deletions) at creation.
-- Status checks: `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks; no CI result is available to claim.
+- URL: https://github.com/Ushaepam/agentic-workflow-ghcp/pull/1
+- Result: **MERGED** at `2027-01-01T08:04:23Z`.
+- Base/head at merge: `main` / `feature/dev1-active-scope`.
+- Published head SHA: `fea58945ed63f290eb7612b402d4fdee14ed7ea8`.
+- Merge commit: `5a003fd747b7a250d2f92a261c1aab98b44f4bec`.
+- Checks: no checks reported on the branch.
+- Scope of PR #1 does **not** include the current workflow-agent/skill follow-up.
+
+### Current follow-up publication
+
+**NOT PUBLISHED.** PR #1 is merged and cannot be updated. The current workflow changes remain local. The next safe step is to create a fresh branch from current `origin/main`, review the corrected record, and open a separate PR only after the user authorizes that new publication. Do not claim the current draft or local commit is part of PR #1.
 
 # Historical readiness assessment (2026-12-28)
 

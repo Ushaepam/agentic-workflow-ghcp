@@ -58,3 +58,7 @@ Create or update root `design-review.md` with YAML frontmatter, including `title
 Update `architecture.md` only for concrete findings. Keep modifications small; label recommendations as proposed, preserve requirements traceability, and leave unconfirmed decisions open. If the design is sound, state that explicitly without making cosmetic edits.
 
 Do not write production code as part of the review. Do not claim unrun tests, unimplemented controls, or unconfirmed decisions are complete.
+
+## Activity completion
+
+When the review and its report are complete, stage and commit all files created or updated by that activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve evidence-based dispositions and report the commit hash.

@@ -51,3 +51,7 @@ Keep diagrams readable, use consistent names between diagrams and responsibility
 - Security-sensitive values are not persisted, transmitted, logged, or exposed contrary to requirements.
 - Technology choices are justified and do not overbuild the requested scope.
 - Open decisions are visible and do not masquerade as settled facts.
+
+## Activity completion
+
+When architecture work is complete, stage and commit all files created or updated by that activity in one commit, excluding unrelated worktree changes. Run safe Git/terminal commands yourself; never ask the user to execute them. Preserve proposal/approval status and report the commit hash.
