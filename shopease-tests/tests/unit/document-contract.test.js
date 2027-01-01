@@ -130,11 +130,13 @@ test('PR readiness defines a repeatable publish, read-back, and truthful status 
   assert.match(skill, /verify the remote head SHA/i);
 });
 
-test('PR preparation distinguishes a merged prior PR from the unpublished follow-up scope', () => {
+test('PR preparation distinguishes the merged prior PR from the published follow-up', () => {
   const report = read('pr-creation.md').split('# Historical readiness assessment')[0];
   assert.match(report, /### Previous publication: PR #1/);
   assert.match(report, /Result: \*\*MERGED\*\*/);
   assert.match(report, /Published head SHA: `fea58945ed63f290eb7612b402d4fdee14ed7ea8`/);
-  assert.match(report, /### Current follow-up publication/);
-  assert.match(report, /### Current follow-up publication[\s\S]*?\*\*NOT PUBLISHED/);
+  assert.match(report, /### Current follow-up publication: PR #2/);
+  assert.match(report, /Result: \*\*OPEN\*\*/);
+  assert.match(report, /Published head SHA at creation: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765`/);
+  assert.match(report, /no checks/i);
 });

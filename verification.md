@@ -68,7 +68,7 @@ Requirements, architecture, plan, review, execution, and this report use YAML fr
 
 **Active DEV-1 and workflow-contract verification: PASS.** `npm.cmd run test:unit` passed 13/13; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
 
-This result does not establish full product or production readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment was performed. PR #1 is MERGED and these workflow follow-up changes are not part of it; GitHub reported no status checks for PR #1.
+This result does not establish full product or production readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment was performed. PR #1 is MERGED and does not include these workflow changes. PR #2 is OPEN; GitHub reported no status checks for its branch, so no CI pass is claimed.
 
 # Prior verification snapshot (2026-12-29)
 

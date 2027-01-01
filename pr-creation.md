@@ -1,6 +1,6 @@
 ---
 title: "Standardize workflow-agent and PR closeout"
-status: "NOT PUBLISHED - follow-up PR authorized"
+status: "Created - OPEN"
 base: "main"
 head: "feature/workflow-pr-lifecycle"
 last_updated: 2027-01-01
@@ -10,7 +10,7 @@ last_updated: 2027-01-01
 
 ## Readiness decision
 
-**The requested workflow changes are not yet published.** PR #1 was merged before these changes could be pushed and does not include this workflow-only follow-up. The user has now authorized a separate PR; a fresh branch from current `origin/main` is ready for final verification/review and publication.
+**The requested workflow changes are published in PR #2, now OPEN.** PR #1 was merged earlier and does not contain this workflow-only follow-up. The new PR was created from a fresh branch based on current `origin/main`.
 
 ### Readiness gates
 
@@ -20,12 +20,12 @@ last_updated: 2027-01-01
 | Product requirements/design/plan | Not applicable to workflow docs | No product implementation is changed. Existing DEV-1 requirements and plan are already included in merged PR #1; they do not authorize a new product scope. |
 | Code review | Pass | Independent review of the exact `origin/main...HEAD` diff plus current report/test changes found no actionable findings. See `code-review.md`; final changes must be committed and the clean branch rechecked before publish. |
 | Verification | Pass | On this fresh-base branch, `npm.cmd run test:unit` passed 13/13, `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests, `npm.cmd run test:quality` passed 2/2, and `git diff --check` passed. |
-| Branch and worktree | Pending final commit | `feature/workflow-pr-lifecycle` is based on current `origin/main` at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`. Commit the final PR record and review, verify clean state, then publish. |
-| CI | No checks reported for PR #1 | `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks. No CI run is claimed for the unpublished follow-up changes. |
+| Branch and worktree | Pass | `feature/workflow-pr-lifecycle` is based on current `origin/main` at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`; the intended files were committed, pushed, and the final worktree is clean. |
+| CI | No checks reported for PR #2 | `gh pr checks 2 --repo Ushaepam/agentic-workflow-ghcp` reported no checks. Local test results are recorded; no CI result is claimed. |
 | Secrets and unintended files | Pass for inspected working tree | The changes are workflow docs, a contract test, and reports. `.codemie/` and unrelated workspace settings remain excluded. |
-| Publication | NOT PUBLISHED | PR #1 is **MERGED** and cannot receive this follow-up. A new PR is authorized but has not yet been opened. |
+| Publication | Pass | PR [#2](https://github.com/Ushaepam/agentic-workflow-ghcp/pull/2) is **OPEN**, base `main`, head `feature/workflow-pr-lifecycle`. |
 
-## Draft follow-up PR description — NOT PUBLISHED
+## Published PR description
 
 ### Summary
 
@@ -53,7 +53,7 @@ This change standardizes activity completion across all workflow agents and skil
 - `shopease-tests/tests/unit/document-contract.test.js` — checks every agent/skill for common completion policy and validates PR publication-record contracts.
 - `code-review.md` — records the independent exact-branch review and resolution of the earlier publication-record finding.
 - `verification.md` — records actual unit, browser, and report-quality evidence for the expanded workflow contracts.
-- `pr-creation.md` — records PR #1's actual merged state and keeps this follow-up explicitly unpublished.
+- `pr-creation.md` — records PR #1's merged state and PR #2's verified publication details.
 
 ### Test Evidence
 
@@ -62,13 +62,13 @@ This change standardizes activity completion across all workflow agents and skil
 - From `shopease-tests`, `npm.cmd run test:quality` — **2/2 passed** after the verification-report correction.
 - Focused valid checkout test — **1/1 passed**, including the modal-hidden assertion.
 - `git diff --check` — passed for the current working tree.
-- CI — no CI result is available for this follow-up; PR #1 had no checks reported and is now merged.
+- CI — `gh pr checks 2 --repo Ushaepam/agentic-workflow-ghcp` reported no checks on the follow-up branch; this is not a CI pass.
 
 ### Known Limitations
 
 - This PR updates workflow documentation and contract tests only; it does not change application behavior.
-- No dependency advisory scan or CI run is claimed. PR #1 had no checks reported; follow-up checks must be verified after PR creation.
-- PR #1 is merged and does not contain these workflow updates; this follow-up must be published as a separate PR.
+- No dependency advisory scan or CI run is claimed. GitHub reported no status checks for PR #2.
+- PR #1 is merged and does not contain these workflow updates; PR #2 is the separate workflow-only follow-up and currently has no checks reported.
 
 ### Reviewer Checklist
 
@@ -99,9 +99,15 @@ This change standardizes activity completion across all workflow agents and skil
 - Checks: no checks reported on the branch.
 - Scope of PR #1 does **not** include the current workflow-agent/skill follow-up.
 
-### Current follow-up publication
+### Current follow-up publication: PR #2
 
-**NOT PUBLISHED yet; separate publication authorized.** PR #1 remains **MERGED** and does not include these changes. The workflow update is on `feature/workflow-pr-lifecycle`, based on current `origin/main`; exact-diff review and final verification must pass before publishing. Record the new PR URL, number, state, base/head, published head SHA, and observed checks here after GitHub read-back.
+- URL: https://github.com/Ushaepam/agentic-workflow-ghcp/pull/2
+- Result: **OPEN**, not merged.
+- Base/head: `main` / `feature/workflow-pr-lifecycle`.
+- Published head SHA at creation: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765`.
+- Changed files: 21 (235 additions, 147 deletions at creation).
+- Checks: `gh pr checks 2 --repo Ushaepam/agentic-workflow-ghcp` reported no checks; no CI pass is claimed.
+- GitHub read-back confirmed the title, OPEN state, base/head, head SHA, and file count.
 
 # Historical readiness assessment (2026-12-28)
 
