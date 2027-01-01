@@ -58,6 +58,7 @@ test('Test 3: Complete the checkout flow successfully', async ({ page }) => {
 
   // Verify cart is reset and badge goes back to 0
   await expect(page.locator('#cartCount')).toHaveText('0');
+  await expect(page.locator('#checkoutModal')).toBeHidden();
 });
 
 for (const invalidField of ['#fullName', '#address']) {
