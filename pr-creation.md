@@ -29,7 +29,7 @@ last_updated: 2027-01-01
 
 ### Summary
 
-This change standardizes activity completion across all workflow agents and skills: each commits only its own created or updated files once and runs safe Git/terminal commands without asking the user. It also makes PR publication repeatable and auditable by requiring exact-scope checks, GitHub read-back, complete publication metadata, truthful no-check/failure reporting, and authorized branch updates.
+This change standardizes activity completion across all workflow agents and skills and adds a sequential SDLC orchestrator that invokes the eight specialist agents and requires explicit user approval after every stage. It also makes PR publication repeatable and auditable by requiring exact-scope checks, GitHub read-back, complete publication metadata, truthful no-check/failure reporting, and authorized branch updates.
 
 ### Changes Made
 
@@ -41,6 +41,7 @@ This change standardizes activity completion across all workflow agents and skil
 - `.github/agents/jira-requirements.agent.md` — commits requirements deliverables once while preserving draft/approval truth.
 - `.github/agents/pull-request-preparer.agent.md` — verifies PR preconditions and read-back metadata, records truthful check status, then commits and pushes only within authorized scope.
 - `.github/agents/verification-runner.agent.md` — commits completed verification artifacts and reports observed outcomes only.
+- `.github/agents/workflow-orchestrator.agent.md` — runs the eight existing workflow agents sequentially and requires explicit user approval between stages.
 - `.github/skills/architecture-design-review/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
 - `.github/skills/architecture-implementation-planning/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
 - `.github/skills/comprehensive-verification/SKILL.md` — adds activity-owned commit and truthful PR-check handling.
@@ -49,15 +50,17 @@ This change standardizes activity completion across all workflow agents and skil
 - `.github/skills/jira-story-requirements/SKILL.md` — adds the consistent activity-completion and autonomous Git policy.
 - `.github/skills/pull-request-readiness/SKILL.md` — defines exact publication metadata, read-back, no-check reporting, failure behavior, and a repeatable checklist for each PR.
 - `.github/skills/structured-code-review/SKILL.md` — commits review-owned artifacts while preserving the no-push/no-PR boundary.
+- `.github/skills/workflow-orchestration/SKILL.md` — defines the fixed stage order, human approval gates, run-record requirements, and pre-PR commit/worktree guard.
 - `README.md` — documents the repeatable PR publication, read-back, commit, and authorization policy.
-- `shopease-tests/tests/unit/document-contract.test.js` — checks every agent/skill for common completion policy and validates PR publication-record contracts.
+- `shopease-tests/tests/unit/document-contract.test.js` — checks every agent/skill for common completion policy and validates PR publication/orchestrator contracts.
+- `archestrator.md` — provides the frontmatter-backed orchestration run record and fixed stage/approval checklist.
 - `code-review.md` — records the independent exact-branch review and resolution of the earlier publication-record finding.
 - `verification.md` — records actual unit, browser, and report-quality evidence for the expanded workflow contracts.
 - `pr-creation.md` — records PR #1's merged state and PR #2's verified publication details.
 
 ### Test Evidence
 
-- From `shopease-tests`, `npm.cmd run test:unit` — **13/13 passed** (5 app-logic and 8 document-contract checks).
+- From `shopease-tests`, `npm.cmd run test:unit` — **14/14 passed** (5 app-logic and 9 document-contract checks, including orchestrator agent allowlist).
 - From `shopease-tests`, `npm.cmd run test:e2e -- --reporter=line` — **17/17 passed** in Chromium.
 - From `shopease-tests`, `npm.cmd run test:quality` — **2/2 passed** after the verification-report correction.
 - Focused valid checkout test — **1/1 passed**, including the modal-hidden assertion.

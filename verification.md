@@ -23,9 +23,9 @@ The browser checks cover the approved active product requirements. Workflow docu
 
 | Result | Count | Details |
 |---|---:|---|
-| Passed | 13 | All 5 app-logic tests and 8 document-contract checks, including all workflow agent/skill files, PR publication policy, and merged-vs-unpublished record consistency. |
+| Passed | 14 | All 5 app-logic tests and 9 document-contract checks, including the orchestrator frontmatter, exact stage order, approval gates, and pre-PR commit guard. |
 | Failed | 0 | No failures observed. |
-| Total | 13 | Node unit and workflow/document-contract suite. |
+| Total | 14 | Node unit and workflow/document-contract suite. |
 
 **Focused command:** `node --test tests/unit/app-logic.test.js` (working directory: `shopease-tests`) passed **5/5**.
 
@@ -53,20 +53,20 @@ Checkout tests used ordinary sample name/address values, whitespace-only validat
 
 ## Document content quality
 
-Requirements, architecture, plan, review, execution, and this report use YAML frontmatter. Active requirement IDs are FR-001–FR-006 and FR-008–FR-012; NFR-001–NFR-002; AC-001–AC-004 and AC-006–AC-009. The document-contract tests validate active IDs, task dependencies, report status, all workflow agent/skill closeout policies, and the repeatable PR publication process without requiring deferred product IDs or tasks. `impl-plan.md` keeps explicitly deferred items outside active tasks and dependencies. No repository-root GitHub Actions workflow exists; the nested Playwright YAML is not an active workflow, and GitHub reports no PR checks, so no CI result is claimed.
+Requirements, architecture, plan, review, execution, orchestrator record, and this report use YAML frontmatter. Active requirement IDs are FR-001–FR-006 and FR-008–FR-012; NFR-001–NFR-002; AC-001–AC-004 and AC-006–AC-009. Document-contract tests validate active IDs, task dependencies, report status, all workflow agent/skill closeout policies, the repeatable PR publication process, and the orchestrator stage order/approval/pre-PR commit policy without requiring deferred product IDs or tasks. `impl-plan.md` keeps explicitly deferred items outside active tasks and dependencies. No repository-root GitHub Actions workflow exists; the nested Playwright YAML is not an active workflow, and GitHub reports no PR checks, so no CI result is claimed.
 
 **Report-quality check:** `npm.cmd run test:quality` (working directory: `shopease-tests`) passed **2/2**, exit code **0**, against this report content.
 
 ## Findings and blockers
 
-1. **In-scope behavior:** all 5 app-logic tests, 8 document-contract checks, and 17 Chromium integration tests passed, including whitespace-only validation for both fields and successful checkout modal closure.
-2. **Workflow contracts:** all discovered agent and skill files contain the activity-owned one-commit and autonomous Git/terminal policy; PR readiness specifies read-back metadata and honest missing-check status.
+1. **In-scope behavior:** all 5 app-logic tests, 9 document-contract checks, and 17 Chromium integration tests passed, including whitespace-only validation for both fields and successful checkout modal closure.
+2. **Workflow contracts:** all discovered agent and skill files contain the activity-owned one-commit and autonomous Git/terminal policy; the orchestrator allowlists and invokes the eight required agents serially and its contract checks stage order, approval gates, and pre-PR clean committed state; PR readiness specifies read-back metadata and honest missing-check status.
 3. **Deferred scope:** no persistence, production deployment/security-header delivery, CI gate, compatibility/accessibility target, quantitative performance target, catalog/commercial policy, or checkbox checked-state claim is verified.
 4. **Other limitations:** only Chromium was run; no dependency advisory scan, production deployment, or broad accessibility assessment was performed. No repository-root CI workflow was found.
 
 ## Final verification status
 
-**Active DEV-1 and workflow-contract verification: PASS.** `npm.cmd run test:unit` passed 13/13; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
+**Active DEV-1 and workflow-contract verification: PASS.** `npm.cmd run test:unit` passed 14/14; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
 
 This result does not establish full product or production readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment was performed. PR #1 is MERGED and does not include these workflow changes. PR #2 is OPEN; GitHub reported no status checks for its branch, so no CI pass is claimed.
 

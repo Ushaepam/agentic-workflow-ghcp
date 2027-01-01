@@ -140,3 +140,48 @@ test('PR preparation distinguishes the merged prior PR from the published follow
   assert.match(report, /Published head SHA at creation: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765`/);
   assert.match(report, /no checks/i);
 });
+
+test('workflow orchestrator has frontmatter, fixed serial stages, approval gates, and pre-PR commit guard', () => {
+  const agent = read('.github/agents/workflow-orchestrator.agent.md');
+  const skill = read('.github/skills/workflow-orchestration/SKILL.md');
+  const record = read('archestrator.md');
+
+  for (const [file, text] of [
+    ['workflow-orchestrator.agent.md', agent],
+    ['workflow-orchestration/SKILL.md', skill],
+    ['archestrator.md', record],
+  ]) {
+    assert.ok(text.startsWith('---\n'), `${file} must begin with YAML frontmatter`);
+    assert.ok(text.indexOf('\n---\n') > 0, `${file} must close its YAML frontmatter`);
+  }
+
+  const stages = [
+    'jira-requirements',
+    'architecture-designer',
+    'design-reviewer',
+    'implementation-planner',
+    'implementation-executor',
+    'code-reviewer',
+    'verification-runner',
+    'pull-request-preparer',
+  ];
+  let priorPosition = -1;
+  for (const stage of stages) {
+    const position = skill.indexOf(`\`${stage}\``);
+    assert.ok(position > priorPosition, `${stage} must appear in the required stage order`);
+    priorPosition = position;
+  }
+
+  assert.match(skill, /explicit affirmative/i);
+  assert.match(skill, /after every stage/i);
+  assert.match(skill, /Before invoking the PR creation agent/i);
+  assert.match(skill, /all intended files.*committed/i);
+  assert.match(skill, /clean worktree/i);
+  assert.match(skill, /never ask the user to execute/i);
+  assert.match(agent, /^\s+- agent\s*$/m);
+  for (const stage of stages) {
+    assert.match(agent, new RegExp(`^  - ${stage}$`, 'm'), `${stage} must be allowlisted for agent invocation`);
+  }
+  assert.match(agent, /do not run stages concurrently/i);
+  assert.match(record, /Current stage: Requirements/);
+});
