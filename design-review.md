@@ -1,6 +1,6 @@
 ---
 title: "Design Review - DEV-1 revised scope and architecture"
-status: "Ready for Human Approval"
+status: "Approved"
 source:
   - architecture.md
   - requirements.md
@@ -27,7 +27,7 @@ This review evaluates the approved [requirements](./requirements.md) and approve
 
 **Verdict: The browser-only static architecture is proportionate and traceable to the approved active scope.** The design cleanly separates catalog/discovery, in-memory cart state, numeric totals, and local checkout simulation. Existing implementation evidence confirms in-memory behavior and no real payment boundary. The material defect found in this run is document-state consistency: the architecture and this review still contained approval/progression metadata that contradicted the stage gate. That metadata has been corrected in this review. No behavior or scope decision was silently changed.
 
-**Stage readiness:** Ready for separate human approval of Design Review only. This review does not approve Implementation Planning, implementation, or production deployment.
+**Stage readiness:** Approved for this orchestration run. The 2027-01-01 run record records the requester’s explicit approval; this disposition does not authorize implementation, production deployment, or PR publication by itself.
 
 ## Requirements status and open question
 
@@ -47,7 +47,7 @@ Requirements are approved. The only requirements-stage open question is whether 
 - **Evidence:** The previous top-level `design-review.md` frontmatter said `Approved`, and its current summary claimed review approval and implementation-planning readiness, while the orchestrator record had Design Review in progress and the current orchestration run requires separate human approval.
 - **Impact:** Stage metadata could authorize or imply progression that the requester did not explicitly approve in this run.
 - **Recommendation:** Set the review status to a pre-approval state and keep Implementation Planning not started until explicit approval.
-- **Disposition:** **Addressed in design review and orchestrator metadata.** This document now says `Ready for Human Approval`; it does not claim approval, and the orchestrator remains at the Design Review stage.
+- **Disposition:** **Addressed in design review and orchestrator metadata.** This document now says `Approved`, and the run record records the separate 2027-01-01 human approval.
 
 ### DR-008 — Medium: Current form now enforces trimmed-required checkout fields
 
