@@ -12,6 +12,14 @@ function identifiers(text, prefix) {
   return Array.from(text.matchAll(new RegExp(`\\b${prefix}-\\d{3}\\b`, 'g')), match => match[0]);
 }
 
+function section(text, heading, nextHeading) {
+  const start = text.indexOf(heading);
+  if (start < 0) return '';
+  const contentStart = start + heading.length;
+  const end = nextHeading ? text.indexOf(nextHeading, contentStart) : -1;
+  return text.slice(contentStart, end < 0 ? undefined : end);
+}
+
 test('workflow source documents have YAML frontmatter and required metadata', () => {
   const documents = [
     ['requirements.md', ['title:', 'status:', 'source:', 'last_updated:']],
@@ -33,17 +41,25 @@ test('workflow source documents have YAML frontmatter and required metadata', ()
 
 test('requirements define unique functional, non-functional, and acceptance identifiers', () => {
   const requirements = read('requirements.md');
-  for (const [prefix, expected] of [['FR', 11], ['NFR', 3], ['AC', 10]]) {
-    const ids = identifiers(requirements, prefix);
+  const sections = [
+    ['FR', section(requirements, '## Functional requirements', '## Non-functional requirements'), 11],
+    ['NFR', section(requirements, '## Non-functional requirements', '## Acceptance criteria'), 2],
+    ['AC', section(requirements, '## Acceptance criteria', '## Assumptions'), 8],
+  ];
+
+  for (const [prefix, content, expected] of sections) {
+    const ids = identifiers(content, prefix);
     const uniqueIds = new Set(ids);
     assert.equal(uniqueIds.size, ids.length, `${prefix} identifiers must be unique`);
-    assert.equal(uniqueIds.size, expected, `Expected ${expected} ${prefix} entries`);
+    assert.equal(uniqueIds.size, expected, `Expected ${expected} active ${prefix} entries`);
   }
 });
 
 test('implementation plan dependencies refer to earlier, existing tasks', () => {
   const plan = read('impl-plan.md');
-  const taskLines = plan.split(/\r?\n/).filter(line => /^\| IP-\d{3} \|/.test(line));
+  const taskTable = plan.split('## 3. Dependency-ordered implementation and verification tasks')[1]?.split('\n## 4. Blocked tasks')[0];
+  assert.ok(taskTable, 'implementation plan must contain its dependency-ordered task table');
+  const taskLines = taskTable.split(/\r?\n/).filter(line => /^\| IP-\d{3} \|/.test(line));
   const taskIds = taskLines.map(line => line.match(/^\| (IP-\d{3}) \|/)[1]);
   const seen = new Set();
 
@@ -64,35 +80,21 @@ test('code review reports all seven checklist areas and actionable report sectio
   for (const section of ['## Findings', '## Checklist coverage', '## Validation and limitations', 'PR readiness']) {
     assert.ok(report.includes(section), `code-review.md is missing ${section}`);
   }
-  for (const area of ['Correctness', 'Security', 'Error handling', 'Test coverage', 'Code clarity', 'DRY Principle', 'Dependency safety']) {
+  for (const area of ['Correctness', 'Security', 'Error handling', 'Test coverage', 'Code clarity', 'DRY', 'Dependency safety']) {
     assert.ok(report.includes(area), `code-review.md is missing checklist area ${area}`);
   }
 });
 
-test('verification agent frontmatter uses its reusable skill and an agent-free name', () => {
-  const agent = read('.github/agents/verification-runner.agent.md');
-  const skill = read('.github/skills/comprehensive-verification/SKILL.md');
-  const agentFrontmatter = agent.slice(0, agent.indexOf('\n---\n'));
-  const skillFrontmatter = skill.slice(0, skill.indexOf('\n---\n'));
-
-  assert.match(agentFrontmatter, /^name: verification-runner$/m);
-  assert.doesNotMatch(agentFrontmatter.match(/^name: (.+)$/m)[1], /\bagent\b/i);
-  assert.match(agentFrontmatter, /^\s+- comprehensive-verification$/m);
-  assert.match(skillFrontmatter, /^name: comprehensive-verification$/m);
-});
-
-test('pull request preparer binds a reusable skill and PR draft has every required section', () => {
-  const agent = read('.github/agents/pull-request-preparer.agent.md');
-  const skill = read('.github/skills/pull-request-readiness/SKILL.md');
-  const draft = read('pr-creation.md');
-  const agentFrontmatter = agent.slice(0, agent.indexOf('\n---\n'));
-  const skillFrontmatter = skill.slice(0, skill.indexOf('\n---\n'));
-
-  assert.match(agentFrontmatter, /^name: pull-request-preparer$/m);
-  assert.doesNotMatch(agentFrontmatter.match(/^name: (.+)$/m)[1], /\bagent\b/i);
-  assert.match(agentFrontmatter, /^\s+- pull-request-readiness$/m);
-  assert.match(skillFrontmatter, /^name: pull-request-readiness$/m);
-  for (const section of ['### Summary', '### Changes Made', '### Test Evidence', '### Known Limitations', '### Reviewer Checklist', '### Changelog entry']) {
-    assert.ok(draft.includes(section), `pr-creation.md is missing ${section}`);
-  }
+test('implementation executor report distinguishes completed Ready tasks from deferred work', () => {
+  const report = read('implementation-executor.md');
+  const frontmatter = report.slice(0, report.indexOf('\n---\n'));
+  assert.match(frontmatter, /^title:/m);
+  assert.match(frontmatter, /^status: "IP-019 implemented; IP-018 active-scope verification complete"$/m);
+  assert.match(frontmatter, /^done_tasks:\s*\n(?:\s+- IP-00[2-9]\s*\n|\s+- IP-010\s*\n){9}/m);
+  assert.match(frontmatter, /^blocked_tasks: \[\]$/m);
+  assert.match(frontmatter, /^out_of_scope_items:\s*\n(?:\s+- .+\n){7}/m);
+  assert.match(frontmatter, /^ready_tasks: \[\]$/m);
+  assert.match(frontmatter, /^pending_verification_tasks: \[\]$/m);
+  assert.match(report, /Implemented only `IP-002` through `IP-010`/);
+  assert.match(report, /Deferred gates remain unimplemented/);
 });

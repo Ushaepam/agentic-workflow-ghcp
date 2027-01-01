@@ -1,242 +1,244 @@
 ---
-title: "Online Product Browsing and Seamless Checkout - High-Level Architecture"
-status: Approved by requester for implementation baseline; deployment and viewport decisions remain open
+title: "DEV-1 Online Product Browsing and Simulated Checkout"
+status: Approved
 source: requirements.md
-last_updated: 2026-12-28
+last_updated: 2027-01-01
 ---
 
-# Online Product Browsing and Seamless Checkout
+# DEV-1: Revised Architecture
 
-## Summary
+## 1. Summary and status
 
-Recommend a small, static, browser-only application for the scope in [requirements.md](./requirements.md). Product data is a static sample catalog, search/filter and cart behavior run in the browser, and cart state persists in browser Local Storage. Checkout is a simulation only; no payment processor, application backend, or server-side data store is required by the confirmed requirements.
+This is the revised architecture for the approved DEV-1 scope update. The target remains a small, browser-only static application: a responsive product catalog, interactive search and category filtering, an in-memory cart, a numeric total, and a locally simulated checkout form.
 
-The current application in [index.html](./index.html) is a single HTML page with inline JavaScript, an in-memory product array, Local Storage cart persistence, Tailwind CSS and Font Awesome loaded from CDNs, and product images loaded from an external image host. The existing browser tests use Playwright under [shopease-tests/](./shopease-tests/). The current external scripts execute with access to the page DOM, including the checkout form; this conflicts with the requirement to keep the mock token private. The reviewed target retains static deployment while removing unnecessary third-party runtime access and separating UI, domain behavior, and browser persistence into testable modules.
+**Approval status:** Approved by the user on 2027-01-01 to proceed to Design Review. This approval applies to the revised scope and does not authorize implementation or production deployment.
 
-## Source requirements and scope
+The current target has no application server, database, account system, payment provider, or network checkout API. Checkout fields and the simulation-only checkbox are transient. Cart state is in memory for the page session and is not stored in Local Storage.
 
-Primary source: DEV-1 requirements in [requirements.md](./requirements.md), including requester clarifications.
+## 2. Source requirements and current-state observations
 
-In scope:
+**Source:** [requirements.md](./requirements.md), approved on 2027-01-01. Confirmed scope is catalog/search/categories, in-memory cart behavior, numeric totals without currency or tax policy, simulated checkout with Full Name, Address, and a simple transient checkbox, and empty-cart checkout abort.
 
-- Static sample catalog, product search, and category filtering.
-- Client-side cart operations, item-subtotal calculation, and Local Storage persistence.
-- Responsive desktop product browsing and simulated checkout.
-- Clearly labeled mock checkout token that is neither stored nor transmitted; real payment-card credentials are not solicited or accepted.
+### Current repository observations
 
-Out of scope:
+- `index.html` is a single static page with inline CSS and JavaScript.
+- The repository contains six static sample products with embedded image data and a responsive CSS grid.
+- Search and category filtering run in the browser. Search matching is case-insensitive in the current implementation.
+- The cart is currently JavaScript state in memory; no Local Storage code is present.
+- The drawer, quantity controls, removal control, numeric total, checkout modal, transient checkbox, and local success alert exist in the current page.
+- `shopease-tests/package.json` declares Playwright and Node test tooling. The test files provide narrow implementation context only and are not additional product requirements.
+- There is no repository build manifest or application backend at the root. The static page can be served directly for the existing browser test setup.
 
-- Real payment processing or a payment provider.
-- A catalog API, application server, or server-side database.
-- Tax, shipping, and discount calculation.
+These observations describe the repository, not implemented approval of requirements or additional behavior.
 
-## Architecture principles
+## 3. Scope and architecture principles
 
-1. Keep the runtime static and client-side until a confirmed requirement needs a server.
-2. Keep product catalog, cart state, persistence, and UI responsibilities separate.
-3. Keep the cart state authoritative in memory during the session; Local Storage is its reload-persistence adapter.
-4. Keep simulated payment input transient and isolated from cart persistence.
-5. Prefer the current browser-based stack and existing Playwright coverage over adding an unnecessary framework or backend.
-6. Avoid third-party runtime scripts and remote assets on the checkout page; keep the loaded application and product assets same-origin unless a reviewed requirement explicitly needs otherwise.
-7. Support desktop form factors only, targeting current stable Chromium and WCAG 2.2 AA; exact viewport dimensions remain open.
+### In scope
 
-## System context and component architecture
+- Responsive catalog grid with image, title, category, and price.
+- Search and All/Electronics/Apparel/Home filtering as the controls change.
+- In-memory cart: add, drawer opening, quantity change, removal, and dynamic numeric total.
+- Checkout modal only for a non-empty cart.
+- Full Name, Address, and a simple transient simulation checkbox; no real payment fields.
+- Local simulated success: success confirmation, clear in-memory cart, close modal.
+- Empty-cart abort: no submission and no success.
+
+### Principles
+
+1. Use the smallest browser-only static architecture.
+2. Keep catalog, discovery, cart, and checkout responsibilities logically separate even if the initial implementation remains a single static page.
+3. Keep cart state in memory only. Do not introduce persistence.
+4. Keep checkout identity and checkbox values transient and never persist or transmit them.
+5. Do not add currency, tax, shipping, discount, catalog, deployment, or browser-target behavior absent confirmed requirements.
+
+## 4. Context and component diagrams
+
+### System context
 
 ```mermaid
 flowchart LR
     Shopper[Shopper]
-    Hosting[Static web hosting]
-
-    subgraph Browser[User browser]
-        UI[Responsive UI]
-        Catalog[Static sample catalog]
-        Discovery[Search and category filtering]
-        Cart[Cart state and calculations]
-        Storage[Local Storage adapter]
-        Checkout[Checkout form and validation]
-        Simulation[Mock checkout result]
-
-        Catalog --> Discovery
-        Discovery --> UI
-        UI --> Cart
-        Cart <--> Storage
-        UI --> Checkout
-        Checkout --> Simulation
-        Simulation --> Cart
+    Host[Static asset server]
+    subgraph Browser[Shopper browser]
+        App[Proposed ShopEase browser application]
     end
-
-    Shopper <--> UI
-    Hosting --> Browser
+    Shopper -->|Search, category, cart, checkout interactions| App
+    Host -->|HTML, CSS, JavaScript, assets| App
 ```
 
-The runtime has no application API boundary. Static hosting serves the built application assets; after loading, catalog discovery, cart changes, and checkout simulation execute locally in the browser. The browser's Local Storage is the only persistence mechanism in the confirmed scope.
+The static asset server delivers files only. Catalog discovery, cart state, checkout validation, and simulated success execute in the browser.
 
-## Component responsibilities
+### Proposed component structure
 
-| Component | Responsibilities | Main requirements |
-|---|---|---|
-| Static hosting and app shell | Serve HTML, CSS, JavaScript, fonts/icons and bundled assets over HTTPS. Provide the responsive page shell. | FR-001, NFR-001 |
-| Catalog repository | Expose the static sample products with stable IDs, names, categories, prices, and same-origin image references. No catalog API fetch is needed. | FR-001 |
-| Product discovery | Apply case-insensitive partial matching and the selected category together; return the visible product list as the user types or changes category. | FR-002, FR-003 |
-| Catalog and cart UI | Render product cards, category controls, search, cart badge, cart drawer, empty states, and checkout modal. Keep layout responsive and use semantic controls. | FR-001–FR-006, NFR-001 |
-| Cart state/actions | Own the in-memory cart; add a unit, adjust quantity, remove zero-quantity items, calculate total units and item subtotals, and notify the UI of changes. | FR-004–FR-007 |
-| Cart persistence adapter | Load and save cart data through browser Local Storage. Validate loaded data before restoring it. On read/write failure, abort the affected cart action and show an error; never write checkout/mock-token data. | FR-008, AC-009 |
-| Checkout form | Collect required name/address and a clearly labeled mock checkout token; validate required fields and clear transient input after use. Never solicit or accept real payment-card credentials. | FR-009, FR-010 |
-| Mock checkout service | Simulate successful submission without calling a payment provider or sending the mock token. Return a success result to the UI. | FR-010, FR-011, NFR-003 |
-| Browser end-to-end tests | Verify catalog discovery, cart behavior, Local Storage reload/error behavior, desktop layouts, WCAG 2.2 AA interactions, and simulated checkout using portable Playwright tests on current stable Chromium. | AC-001–AC-010 |
-
-### Suggested source organization
-
-Keep the first iteration framework-free and split responsibilities into browser-native JavaScript modules:
-
-```text
-index.html
-src/
-  app.js
-  data/
-    products.js
-  catalog/
-    productDiscovery.js
-  cart/
-    cartStore.js
-    cartPersistence.js
-  checkout/
-    checkoutValidation.js
-    mockCheckout.js
-  ui/
-    catalogView.js
-    cartView.js
-    checkoutView.js
-  app.css
+```mermaid
+flowchart TB
+    subgraph Browser[Browser application]
+        Catalog[Catalog data]
+        Discovery[Search and category discovery]
+        UI[Catalog and cart UI]
+        Cart[In-memory cart state]
+        Total[Numeric total calculator]
+        Checkout[Checkout form and validation]
+        Simulation[Local checkout simulation]
+    end
+    Catalog --> Discovery
+    Discovery --> UI
+    UI --> Cart
+    Cart --> Total
+    Total --> UI
+    UI --> Checkout
+    Checkout --> Simulation
+    Simulation -->|Success| Cart
+    Simulation -->|Abort| UI
 ```
 
-This is a proposed organization, not a description of files that currently exist. Keep view code responsible for rendering and events; put filtering, cart calculations, and checkout rules in plain functions/modules that can be tested independently. The current repository has no application build manifest or TypeScript toolchain, so adding Vite/TypeScript is not part of the baseline recommendation. Reconsider a bundler or TypeScript only if a concrete asset, deployment, or maintainability need is confirmed.
+All elements in this diagram are proposed target components, not claims of current framework boundaries.
 
-## Technology recommendations
-
-| Area | Recommendation | Rationale and tradeoff |
-|---|---|---|
-| Browser UI | Semantic HTML, CSS, and native JavaScript modules; retain the current framework-free approach. | Fits a small static catalog/cart flow and avoids introducing a framework or build toolchain without a confirmed need. If the UI grows materially, revisit a framework separately. |
-| Build and local development | Static files and native ES modules for the initial target; add a bundler only if required. | Matches the current repository, which has no application build pipeline. Keeps deployment backend-free and avoids adding tooling before its value is established. |
-| Styling and assets | Bundle/pin CSS and icon assets locally; store product images with the application or serve them from the same controlled origin. | Avoids third-party JavaScript DOM access, external asset availability/privacy dependencies, and conflicts with a restrictive Content Security Policy. Exact desktop viewport dimensions remain open; target accessibility is WCAG 2.2 AA. |
-| Catalog data | Version-controlled static JavaScript data module and same-origin image paths. | Directly matches the confirmed static sample catalog and avoids an unnecessary API. |
-| Cart persistence | Browser Local Storage behind a small persistence adapter. | Directly matches FR-008. It is browser/profile-local and does not synchronize across devices. |
-| Checkout | Local required-field validation plus an in-process mock checkout function using a clearly labeled non-payment token. | Meets the simulated checkout scope without payment infrastructure. Never solicit or process real card details. |
-| End-to-end testing | Continue Playwright on current stable Chromium, with a portable local static server and relative base URL. | Reuses the existing test dependency, matches the confirmed browser target, and runs without a machine-specific file URL. |
-
-### Data representation
-
-- `Product`: stable ID, display name, category, same-origin image reference, and price.
-- `CartItem`: product ID and positive integer quantity; product details should be resolved from the catalog rather than trusted from persisted user-editable data.
-- `Cart`: collection of cart items. Total units are the sum of quantities. Item subtotal is the sum of each catalog price multiplied by its quantity.
-- Use the confirmed USD/en-US formatting. Represent monetary values in integer minor units and verify subtotal arithmetic; do not infer currency from sample UI content.
-
-## Data flow
+### Primary data flow
 
 ```mermaid
 sequenceDiagram
-    actor User
-    participant UI as Browser UI
-    participant Catalog as Static Catalog
-    participant Discovery as Discovery Module
-    participant Cart as Cart Store
-    participant Local as Local Storage
-    participant Form as Checkout Form
-    participant Mock as Mock Checkout
+    actor Shopper
+    participant UI as Catalog and cart UI
+    participant Discovery as Search and category discovery
+    participant Cart as In-memory cart
+    participant Checkout as Checkout form
+    participant Simulation as Local checkout simulation
 
-    UI->>Local: Read saved cart on startup
-    Local-->>Cart: Stored cart JSON or empty
-    Cart->>Cart: Validate and normalize cart data
-    UI->>Catalog: Load sample products
-    User->>UI: Type query / select category
-    UI->>Discovery: Query + category
-    Discovery->>Catalog: Filter products
-    Catalog-->>UI: Matching product list
-    User->>UI: Add, change quantity, or remove item
-    UI->>Cart: Dispatch cart action
-    Cart->>Cart: Recalculate units and item subtotal
-    Cart->>Local: Persist cart JSON
-    Cart-->>UI: Updated cart view model
-    User->>Form: Enter required checkout fields
-    Form->>Form: Validate required fields
-    Form->>Mock: Submit transient mock token
-    Mock-->>Form: Simulated success
-    Form->>Form: Clear transient input
-    Form->>Cart: Clear cart after success
-    Cart->>Local: Persist empty cart
-    Form-->>UI: Show confirmation and close modal
+    Shopper->>UI: Enter search text or choose category
+    UI->>Discovery: Apply search and selected category
+    Discovery-->>UI: Filtered products
+    Shopper->>UI: Add product
+    UI->>Cart: Add item or increment quantity
+    Cart-->>UI: Updated lines and count
+    Cart->>Cart: Calculate numeric total
+    Cart-->>UI: Updated total
+    Shopper->>UI: Change quantity or remove item
+    UI->>Cart: Apply cart action
+    Cart-->>UI: Updated cart and total
+    Shopper->>UI: Proceed to checkout
+    UI->>UI: Abort if cart is empty
+    UI->>Checkout: Open modal if cart is non-empty
+    Shopper->>Checkout: Enter Full Name and Address
+    Checkout->>Checkout: Validate active form values
+    Checkout->>Simulation: Submit transient values
+    Simulation-->>Checkout: Valid local simulated result
+    Checkout->>Cart: Clear in-memory cart
+    Checkout-->>UI: Show success and close modal
 ```
 
-### Flow and state rules
+## 5. Component responsibilities
 
-1. On startup, load static catalog data and attempt to restore the cart from Local Storage.
-2. Search and category filters are applied together in memory; filtering occurs immediately as input changes. No remote search request is made.
-3. Each cart action updates the in-memory store, then updates the badge, drawer, and subtotal and writes the cart representation to Local Storage.
-4. Checkout validates the three required fields. The mock checkout returns a simulated success; only then is the cart cleared and the success state shown.
-5. Use the confirmed mock token rather than card-like data. Do not solicit or accept real payment-card credentials. Do not add the mock token to cart state, browser storage, logs, analytics, URLs, or network requests; clear transient input after submit and when the checkout flow is dismissed.
+| Component | Responsibility | Requirement mapping |
+|---|---|---|
+| Catalog data | Own the static sample product records: identifier, title, category, numeric price, and image reference. The production catalog source is deferred. | FR-001 |
+| Search and category discovery | Combine search text with All, Electronics, Apparel, or Home to return matching products as controls change. Matching presentation details remain ordinary implementation choices. | FR-002, FR-003, NFR-002 |
+| Catalog and cart UI | Render the responsive grid and controls, open the cart drawer after Add, show cart lines, quantities, remove controls, total, modal, and success/error presentation. | FR-001, FR-004, FR-005, FR-006, FR-008, FR-011, FR-012, NFR-001 |
+| In-memory cart state | Own the current browser-session cart: product lines and quantities. Add, increment, decrement, remove, clear, and expose whether the cart is empty. | FR-004, FR-005, FR-011, FR-012 |
+| Numeric total calculator | Sum item price multiplied by quantity and render a numeric value. It performs no currency, tax, shipping, discount, or locale policy. | FR-006 |
+| Checkout form and validation | Display Full Name and Address plus a simple simulation checkbox, with no real payment inputs. Hold values only while the modal is active. Apply trimmed-requiredness to name/address as the documented assumption. | FR-008, FR-009 |
+| Local checkout simulation | Abort an empty-cart submission, validate Full Name and Address according to the documented trimmed-required assumption, and report only a local success for valid submission. It makes no payment or network call. | FR-010, FR-011, FR-012 |
 
-## Security, privacy, and failure handling
+## 6. Technology recommendations and tradeoffs
 
-- The checkout is a demonstration only. Do not call a payment API or solicit/accept real payment credentials. Label the field as a mock checkout token, not a card field.
-- Keep the mock token out of Local Storage and cart state; do not log it or send it to any server. Clear it from the form on completion or dismissal.
-- Serve the static application over HTTPS in deployed environments.
-- Remove runtime third-party scripts from the checkout page. The current Tailwind CDN script can execute code with page-level access and read checkout form fields; integrity metadata alone does not remove that access. Bundle reviewed CSS and icons locally.
-- Keep product images same-origin/local by default. If a third-party image host is later approved, document that external request and its privacy and availability implications.
-- Add and test a restrictive Content Security Policy for the static host (at minimum, limit scripts, connections, forms, and images to approved origins; disallow objects and framing). The exact policy must match the final asset strategy and avoid inline script exceptions.
-- Treat product data and persisted cart values as untrusted at render time. Build DOM using safe text APIs or properly escaped templates; never interpolate untrusted strings into executable HTML.
-- Treat Local Storage as untrusted input: parse defensively, validate IDs against the catalog and require positive integer quantities before restoring the cart.
-- Store only a versioned, minimal cart representation (product IDs and positive integer quantities), not copied product fields. On Local Storage read/write failure, abort the affected cart action and show a clear error; never show persistence as successful when the write failed. Invalid saved data is treated as a read failure and is not silently overwritten.
-- There is no user account, server-side cart, or cross-device synchronization in this architecture.
-- Because browser Local Storage is readable by same-origin scripts and accessible to the local browser profile, it is appropriate only for this non-sensitive demo cart; it must never be used for payment data.
+| Area | Recommendation | Rationale and tradeoff |
+|---|---|---|
+| UI/runtime | Semantic HTML, CSS, and browser-native JavaScript. | Fits the existing static `index.html` and avoids an unrequired framework or build system. A single file is simplest for the small scope but may benefit from future code organization. |
+| Catalog data | Continue the repository's static sample catalog for this delivery unless a catalog source is separately confirmed. | Avoids a backend and external API not required by the approved scope. It does not provide authoritative or dynamic inventory. |
+| Cart state | Browser memory only. | Directly satisfies in-memory behavior and avoids the explicitly deferred Local Storage contract. Cart state is lost on reload. |
+| Checkout | In-browser form validation and local success simulation. | Meets the no-payment and no-network requirements. It is not an order or payment system. |
+| Testing | Reuse Playwright and Node tooling in `shopease-tests` for narrow active-scope verification. | Matches the repository. Full CI and the browser matrix are deferred. |
+| Static delivery | Serve local static assets from an implementation-selected development server or simple static host. | No backend architecture is needed. Production host, HTTPS, CSP, and security headers remain deferred. |
 
-## Deployment and runtime
+## 7. Data model, persistence, and external boundaries
 
-Publish the HTML, native JavaScript modules, local CSS, icons, and product images to a chosen static host (for example, GitHub Pages or another static web host). The browser downloads the assets and runs the application locally. No backend deployment, database, secrets, or payment credentials are required for the proposed scope. The deployment host and its CSP-header configuration are not yet selected.
+### Data owned in memory
 
-## Verification gates before production
+- **Product:** stable identifier, title, category, numeric price, image reference.
+- **Cart line:** product identifier and quantity. Displayed product details may be resolved from the catalog.
+- **Cart total:** derived numeric sum of price times quantity.
+- **Checkout form:** Full Name and Address and the simulation checkbox state.
 
-- Replace all third-party executable scripts and externally hosted product images with reviewed same-origin assets; verify the deployed page's network requests and Content Security Policy.
-- Verify the mock checkout token is not present in Local Storage, session storage, URLs, logs, analytics, or any request body. Never use real or valid payment credentials for a demo.
-- Add automated checks for Local Storage corruption/access/quota failures and for safe restoration of only known product IDs and positive integer quantities; verify failed operations abort and show an error.
-- Verify the desktop experience on current stable Chromium and test WCAG 2.2 AA, including keyboard/focus behavior for category controls, cart drawer, and checkout modal. Confirm exact desktop viewport dimensions before sign-off.
-- Use the confirmed USD/en-US formatting and verify subtotal arithmetic using integer minor units.
-- Confirm the static host, build approach, and execution of Playwright tests in the intended environment.
-- Confirm Playwright setup runs in the intended CI environment as well as local development.
+### Persistence and transport
 
-## Requirements traceability
+The cart is not persisted and is not written to Local Storage. A page reload clears cart state.
 
-| Requirement area | Architecture elements |
+Full Name, Address, and checkbox state remain in browser memory associated with the open checkout form. They are not persisted, transmitted to a server or payment provider, logged, placed in URLs, or retained after the modal flow ends.
+
+There are no application external APIs or payment boundaries in the target. Static asset delivery is the only external boundary; external catalog/API or payment integration is not part of this architecture.
+
+## 8. Security, privacy, and failure handling
+
+- Do not solicit card, bank, account, or other real payment information.
+- Do not call a payment provider or authorization service and do not send checkout values to an application server.
+- Clear checkout fields and the checkbox when the modal closes or succeeds.
+- Use safe DOM rendering for catalog and cart values. The static catalog is a local data source, not an authenticated service.
+- Name and Address are transient personal information. Keep them in browser memory only; do not persist, transmit, or log them.
+- Empty-cart checkout is handled before modal opening or submission. No success is reported.
+- If a submission is invalid by the confirmed required-name/address rule, keep the modal open and do not clear the cart or report success.
+- Production hosting, HTTPS, CSP, asset-origin, and security headers are deferred and are not represented as verified controls.
+
+## 9. Deployment and runtime view
+
+The recommended runtime is a static HTML/CSS/JavaScript page loaded in a browser. Development/test serving may use a local static server. There is no backend process, database, secret, or payment SDK.
+
+Production host selection, HTTPS, asset origins, CSP, and security headers are explicitly deferred. Therefore this document makes no production deployment or security-delivery claim.
+
+## 10. Requirements traceability
+
+| Requirement | Architecture home |
 |---|---|
-| FR-001–FR-003: catalog and discovery | Static Catalog, Product Discovery, responsive Catalog UI |
-| FR-004–FR-007: cart actions, badge, and total | Cart UI, Cart State/Actions |
-| FR-008 and AC-009: cart persistence and failure handling | Cart Persistence Adapter using browser Local Storage; abort affected action and show error |
-| FR-009–FR-011: checkout simulation | Checkout Form, Mock Checkout Service, Cart State/Actions |
-| NFR-001: desktop presentation and Chromium | Responsive desktop UI; current stable Chromium target, exact viewport remains open |
-| NFR-002: WCAG 2.2 AA | Semantic UI, keyboard/focus behavior, and accessible status feedback |
-| NFR-003: mock token privacy | Transient Checkout Form and Mock Checkout Service; no persistence or network path |
+| FR-001 | Catalog data plus Catalog and cart UI render the responsive product grid. |
+| FR-002–FR-003 | Search and category discovery combines All/Electronics/Apparel/Home with search and updates results. |
+| FR-004 | In-memory cart state receives Add actions; Catalog and cart UI opens the drawer. |
+| FR-005 | UI exposes quantity and remove controls; cart state applies each change. |
+| FR-006 | Numeric total calculator derives the numeric sum and UI renders it. |
+| FR-008 | UI opens Checkout form only when the cart is non-empty. |
+| FR-009 | Checkout form presents Full Name, Address, and a simple simulation-only checkbox; no real payment fields are requested. |
+| FR-010 | Local checkout simulation has no real payment call or success artifact beyond local simulation. |
+| FR-011 | Valid submission clears the in-memory cart, shows success, and closes the modal. |
+| FR-012 | Empty-cart guard aborts without submission or success. |
+| NFR-001 | Catalog and cart UI uses a responsive CSS grid; exact viewport/browser targets are deferred. |
+| NFR-002 | Discovery updates the result set as controls change; no measurable latency target is claimed. |
+| AC-001 | Catalog data and responsive Catalog and cart UI. |
+| AC-002 | Search and category discovery. |
+| AC-003 | Add action, in-memory cart state, and drawer UI. |
+| AC-004 | Cart quantity/remove controls and numeric total calculator. |
+| AC-006 | Non-empty cart guard and checkout modal. |
+| AC-007 | Checkout form fields and simulation-only control with no real payment fields. |
+| AC-008 | Local checkout simulation success, cart clearing, modal closure, and no real payment. |
+| AC-009 | Empty-cart abort with no submission or success. |
 
-## Assumptions, risks, and open decisions
+## 11. Future scope and explicit exclusions
+
+The following items are not current components, requirements, traceability entries, blockers, or architecture gaps:
+
+- **Local Storage persistence and FR-007/AC-005:** deferred. Future work would require a separately confirmed storage contract for reload restoration, corruption, write/recovery behavior, and the persisted empty-cart outcome.
+- **DR-003 / IP-013:** production host, asset-origin selection, HTTPS, CSP, and security-header delivery.
+- **DR-004 / IP-017:** full test/document-contract reconciliation and CI execution gate.
+- **DR-006 / IP-015:** supported browser/viewport matrix and accessibility conformance/focus/dialog targets.
+- **DR-007 / IP-016:** measurable search response-time/performance target.
+- **IP-014 catalog source/API decision:** production catalog source remains undecided.
+- **IP-014 currency/locale and tax/shipping/discount rules:** no currency or commercial calculation policy is included.
+- **IP-014 cart badge unit/semantics:** quantity versus distinct-product badge meaning remains undecided.
+- **DR-001 / IP-005 / IP-014 checkbox checked-state rule:** whether the checkbox must be checked is unresolved; its presence and the no-real-payment boundary are not removed.
+
+Out-of-scope real payment authorization, processing, charging, and other unconfirmed features are also excluded and must not be treated as future architecture prerequisites.
+
+## 12. Assumptions, risks, and open decisions
 
 ### Assumptions
 
-- The target remains a single-user, static demonstration application.
-- Existing Playwright coverage remains the end-to-end test approach.
-- The Playwright setup is portable; target-environment integration and application behavior still require verification.
-- The current repository's inline JavaScript can be moved into browser-native JavaScript modules without changing the product behavior.
+- The browser-only static page is the smallest suitable runtime for the active scope.
+- The existing static sample catalog is acceptable interim architecture data; this does not decide the production catalog source.
+- Full Name and Address are required after trimming whitespace, as documented in `requirements.md`. No additional format rules are inferred.
 
-### Open decisions from requirements
+### Open decisions
 
-- Measurable search response-time target.
-- Exact desktop viewport dimensions.
-- Detailed keyboard/assistive-technology interaction behavior supporting WCAG 2.2 AA.
-- Empty-cart checkout behavior.
-- Checkout field-format validation beyond requiredness.
-- Which same-origin static host and response-header configuration will enforce HTTPS and the Content Security Policy.
+1. Whether any additional Full Name or Address format/validation rules are required beyond the documented assumption that both are required after trimming whitespace.
 
-### Architecture decisions required before implementation
+### Risks
 
-The requester approved this architecture as the implementation baseline and confirmed mock-token checkout, USD/en-US price formatting, desktop-only current stable Chromium support, WCAG 2.2 AA, and abort-with-error behavior for Local Storage failures. Exact viewport dimensions and the static host/CSP delivery mechanism remain open; deployment work must wait for those choices. Search performance, empty-cart behavior, and field-format validation remain unresolved as noted above.
+- A checkout form holding a user's name and address is sensitive even in simulation. The implementation must not add persistence or network transmission.
 
-## Design review disposition
-
-The review record is in [design-review.md](./design-review.md). The approved implementation baseline uses browser-native JavaScript modules, same-origin assets, defensive versioned cart persistence, a non-payment mock token, and explicit privacy/security verification. Third-party asset migration, deployment security configuration, and exact viewport decisions remain production gates.
+The revised architecture is approved for the documented scope. Deferred decisions remain outside the current target and are not resolved or accepted by this approval.

@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const appRoot = path.resolve(__dirname, '..', '..');
+const publicRoot = path.resolve(__dirname, '..', '..');
+const publicFiles = new Set(['/index.html']);
 const port = Number(process.env.PORT || 4173);
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -36,13 +37,13 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  const filePath = path.resolve(appRoot, `.${pathname}`);
-  const relativePath = path.relative(appRoot, filePath);
-  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
-    response.writeHead(403);
-    response.end('Forbidden');
+  if (!publicFiles.has(pathname)) {
+    response.writeHead(404);
+    response.end('Not found');
     return;
   }
+
+  const filePath = path.join(publicRoot, 'index.html');
 
   fs.stat(filePath, (statError, stats) => {
     if (statError || !stats.isFile()) {
