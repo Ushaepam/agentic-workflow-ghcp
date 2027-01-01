@@ -1,11 +1,57 @@
 ---
 title: "Code Review - DEV-1 feature/dev1-active-scope"
-status: "Follow-up complete; no unresolved findings"
-reviewed_commit: "3c778684299e3f5522d9de033ed42c135ec6392"
+status: "Expanded workflow review: one Medium finding; PR update not ready"
+reviewed_commit: "fea58945ed63f290eb7612b402d4fdee14ed7ea8"
 base_commit: "bd4707a8ac1ea48b01073023b6b7892ab5c8b6e4"
+review_scope: "Current working-tree diff against origin/main"
 follow_up_context: "Modal-close assertion separately reviewed and committed as 31dd4a64c00270bb228ca79ebec0999ff97c7b9"
 last_updated: 2027-01-01
 ---
+
+# Current expanded-scope review: workflow completion and PR publication
+
+## Findings
+
+### Medium — PR record implies the expanded scope is published before its update is verified
+
+- **Location:** `pr-creation.md:13,23-27,104-110`.
+- **Problem:** The opening readiness statement says the PR is open and its scope is expanded, and the gate table marks publication as Pass. However, the same report says verification and final diff inspection are pending and explicitly says final PR counts will be reread only after pushing the update. The publication record also omits the published head SHA required by the newly added `.github/skills/pull-request-readiness/SKILL.md` publication contract. Thus a reader cannot tell which revision is actually on PR #1 and may mistake the authorized-but-unpublished worktree changes for published content.
+- **Impact:** Reviewers or workflow agents may treat the expanded workflow/documentation changes as already included in PR #1 without confirming the GitHub read-back for that revision.
+- **Minimal fix:** Distinguish the existing PR's OPEN state from the expanded update's NOT PUBLISHED state. After any separately authorized update, record the verified PR head SHA and observed metadata/check status. Add a document-contract assertion that prevents an unpublished update from being reported as published.
+
+## Checklist coverage
+
+| Area | Result | Evidence / limitation |
+|---|---|---|
+| Correctness | Findings | `pr-creation.md:13,23-27,104-110` has inconsistent publication/readiness statements and does not identify the published head SHA. |
+| Security and privacy | No findings in reviewed scope | The workflow text prohibits exposing credentials and sensitive data; no secret values were observed in the reviewed working-tree diff. No external publication action was taken. |
+| Error handling | No findings in reviewed scope | The PR skill documents failure/unavailable-authentication outcomes as NOT PUBLISHED and distinguishes missing checks from passing CI. |
+| Test coverage | Findings | `shopease-tests/tests/unit/document-contract.test.js:123-131` checks publication-policy wording in the skill, but not whether `pr-creation.md` records a consistent publication state and head SHA. Add an assertion with the status fix above. |
+| Code clarity | No findings in reviewed scope | Agent/skill closeout steps and the repeatable publication checklist are direct; no material ambiguity beyond the publication-state finding. |
+| DRY | No findings in reviewed scope | The shared PR-readiness skill centralizes publication requirements; agent instructions delegate to it rather than duplicating the full procedure. |
+| Dependency safety | Not verified | No manifest or lockfile is changed in this scope. No dependency advisory scan was run; registry/network verification was not requested. |
+
+## Review scope
+
+- **Requested comparison:** Current working-tree diff on `feature/dev1-active-scope` against `origin/main`.
+- **Base:** `bd4707a8ac1ea48b01073023b6b7892ab5c8b6e4` (`origin/main`).
+- **Head:** `fea58945ed63f290eb7612b402d4fdee14ed7ea8` (`feature/dev1-active-scope`); the reviewed workflow/doc/test edits are uncommitted working-tree changes.
+- **Current changed-file scope:** Eight `.github/agents/*.agent.md` files, eight `.github/skills/*/SKILL.md` files, `README.md`, `pr-creation.md`, `verification.md`, and `shopease-tests/tests/unit/document-contract.test.js`.
+- **Prior DEV-1 history:** The already-committed product implementation and the earlier modal-close follow-up are retained below as historical review evidence; they were not re-reviewed in this expanded workflow review.
+- **Worktree:** No staged changes or untracked non-ignored files were reported during initial scope collection. One intermediate status check reported an untracked `.codemie/`; it was left uninspected and unstaged, and a later status check no longer reported it. The report itself was already modified before this review and is updated here; no other worktree file was edited.
+- The user authorized adding the workflow changes to existing PR #1. No push or GitHub update was performed; the published state of the expanded diff was not independently verified.
+
+## Validation and limitations
+
+- `npm.cmd run test:unit` from `shopease-tests`: **12/12 passed** (5 app-logic and 7 document-contract checks).
+- `npm.cmd run test:e2e -- --reporter=line --output="$env:TEMP\agentic-review-playwright"` from `shopease-tests`: **17/17 passed** in Chromium; Playwright output was directed outside the repository.
+- `npm.cmd run test:quality` from `shopease-tests`: **2/2 passed**.
+- `git diff --check origin/main` and `git diff --check`: passed after this report update.
+- The current committed DEV-1 scope was not re-reviewed; prior review history follows. No GitHub read-back, CI check, production deployment, full CI, broad accessibility or compatibility assessment, or dependency advisory scan was performed.
+
+## PR readiness
+
+The expanded workflow/documentation diff has **one unresolved Medium finding** and is **not ready for a PR #1 update** until `pr-creation.md` distinguishes the existing PR from the not-yet-published expanded update and records a verified head SHA after authorized publication. The existing PR remains open; no PR was created or updated.
 
 # Code Review: DEV-1 active scope
 
