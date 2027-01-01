@@ -40,8 +40,8 @@ After each stage, report its result, evidence, files, test outcomes, and unresol
 | Stage | Status | Evidence / approval |
 |---|---|---|
 | Requirements | Approved | 2027-01-01 — Explicit user approval received: “proceed.” Reviewed the approved requirements against architecture.md, design-review.md, impl-plan.md, verification.md, and the repository document-contract test. Scope, IDs, traceability, acceptance criteria, assumptions, and deferrals are consistent; no material gap was found. Unit/document-contract tests passed 14/14. |
-| Architecture | Awaiting approval | 2027-01-01 — `architecture.md` was refreshed from the approved requirements and repository evidence. It is marked `status: Proposed`; no architecture approval or Design Review approval is asserted. Existing implementation/test evidence was reviewed, and unresolved deferrals remain outside the proposed target. |
-| Design review | Not started | |
+| Architecture | Approved | 2027-01-01 — Explicit user approval received: “please proceed to design review.” The proposed architecture was reviewed, committed, and is now approved for Design Review. |
+| Design review | In progress — Ready for Human Approval | Evidence-based review completed; status remains pending separate human approval. No implementation-planning approval or advancement. |
 | Implementation planning | Not started | |
 | Implementation | Not started | |
 | Review | Not started | |
@@ -49,13 +49,14 @@ After each stage, report its result, evidence, files, test outcomes, and unresol
 | PR creation | Not started | |
 
 - Feature/story: JIRA DEV-1 - Online Product Browsing and Seamless Checkout.
-- Current stage: Architecture.
-- User approvals: Requirements approved 2027-01-01 via explicit “proceed” response.
+- Current stage: Design review.
+- User approvals: Requirements approved 2027-01-01 via explicit “proceed” response; Architecture approved 2027-01-01 via “please proceed to design review.”
 - Requirements evidence: Existing approved requirements retained without scope changes. Reviewed repository source artifacts and current test-contract counts. Fresh `npm.cmd run test:unit` in `shopease-tests` passed 14/14 (5 app-logic and 9 document-contract checks). Existing open question on additional Full Name/Address validation and the explicitly deferred decisions remain as documented; no new decision was inferred.
-- Architecture evidence: The proposed browser-only static architecture is traced to FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004/AC-006–AC-009. Repository evidence confirms static catalog/UI, in-memory cart, transient checkout fields, and no application backend or payment integration. Existing narrow verification evidence: unit/document-contract 14/14 and Playwright Chromium 17/17, with deferred-scope limits preserved.
-- Artifacts for this stage: `architecture.md` (updated to Proposed status); `archestrator.md` (updated with architecture-stage evidence and approval status).
-- Unresolved Architecture items: Additional Full Name/Address format rules beyond the trimmed-required assumption; all explicitly deferred items in `requirements.md` (persistence/recovery, production hosting/security delivery, full CI, browser/accessibility targets, measurable filtering latency, production catalog source, currency/commercial rules, badge semantics, and checkbox checked-state).
-- Ready-for-human-approval: Yes — for the Architecture stage only. Design Review remains not started.
+- Architecture evidence: The approved browser-only static architecture is traced to FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004/AC-006–AC-009. Repository evidence confirms static catalog/UI, in-memory cart, transient checkout fields, and no application backend or payment integration. Existing narrow verification evidence: unit/document-contract 14/14 and Playwright Chromium 17/17, with deferred-scope limits preserved.
+- Design Review evidence: `requirements.md`, `architecture.md`, `impl-plan.md`, `index.html`, and relevant test/configuration artifacts were reviewed. The architecture is proportionate and traceable; no additional behavior design change was required. Two document-state findings were corrected: architecture approval metadata and Design Review pre-approval status. Existing implementation/verification artifacts were not treated as approval or stage advancement.
+- Artifacts for this stage: `architecture.md` (approval-status corrected), `design-review.md` (new current review at Ready for Human Approval), `archestrator.md` (Design Review stage evidence).
+- Unresolved items: Additional Full Name/Address format rules beyond the trimmed-required assumption; all explicitly deferred items in `requirements.md` (persistence/recovery, production hosting/security delivery, full CI, browser/accessibility targets, measurable filtering latency, production catalog source, currency/commercial rules, badge semantics, and checkbox checked-state).
+- Ready-for-human-approval: Yes — for the Design Review stage only. Implementation Planning remains not started.
 - Pre-PR commit/worktree check: Not run.
 - Final PR outcome: Not run.
 

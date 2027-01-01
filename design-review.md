@@ -1,6 +1,6 @@
 ---
 title: "Design Review - DEV-1 revised scope and architecture"
-status: "Approved"
+status: "Ready for Human Approval"
 source:
   - architecture.md
   - requirements.md
@@ -21,66 +21,92 @@ last_updated: 2027-01-01
 
 ## Review scope and evidence
 
-This review evaluates approved [requirements](./requirements.md) and the revised, approved [architecture](./architecture.md) against relevant current repository evidence: `index.html`, `shopease-tests/package.json`, `shopease-tests/tests/ecommerce.spec.js`, and `shopease-tests/tests/unit/app-logic.test.js`. The previous review and implementation plan were also checked to preserve stable finding IDs and deferred-scope references. Source and test files were reviewed statically; tests were **not run**.
-
-`requirements.md` and the revised `architecture.md` are **Approved** for this workflow stage. The architecture approval was given on 2027-01-01 after commit `7b1173ca32bfea7ceab6140bb846dadad936d91d`. It authorizes this design review, not implementation or production deployment.
+This review evaluates the approved [requirements](./requirements.md) and approved [architecture](./architecture.md) against repository evidence: `index.html`, `shopease-tests/package.json`, `shopease-tests/playwright.config.js`, `shopease-tests/tests/ecommerce.spec.js`, `shopease-tests/tests/unit/app-logic.test.js`, `shopease-tests/tests/static-server.js`, and existing `verification.md`. The prior review and `impl-plan.md` were checked to preserve stable findings and deferrals. Repository test evidence was read; no new test execution or implementation work was performed.
 
 ## Executive assessment
 
-**Verdict at initial review: Suitable to proceed to implementation planning, with one concrete implementation follow-up.** The architecture is proportionate to the active browser-only scope, traces all active requirements, and clearly excludes deferred items from current components, blockers, and gates. The review found no architecture change necessary. The initial implementation did not enforce the trimmed-required name/address assumption. The follow-up was implemented as IP-019 and verified as IP-018; see the current dispositions below and `verification.md`.
+**Verdict: The browser-only static architecture is proportionate and traceable to the approved active scope.** The design cleanly separates catalog/discovery, in-memory cart state, numeric totals, and local checkout simulation. Existing implementation evidence confirms in-memory behavior and no real payment boundary. The material defect found in this run is document-state consistency: the architecture and this review still contained approval/progression metadata that contradicted the stage gate. That metadata has been corrected in this review. No behavior or scope decision was silently changed.
 
-## Requirements status and current open question
+**Stage readiness:** Ready for separate human approval of Design Review only. This review does not approve Implementation Planning, implementation, or production deployment.
 
-The requirements are approved. Their remaining question asks whether additional field-format rules are needed beyond requiring Full Name and Address after trimming whitespace. The documented assumption is adequate for planning the active scope; no additional format rule is inferred here.
+## Requirements status and open question
+
+Requirements are approved. The only requirements-stage open question is whether validation beyond trimmed-required Full Name and Address is needed. No additional format rule is inferred. All storage, deployment/security, CI, compatibility/accessibility, performance, catalog-source, currency/commercial, badge-semantics, and checkbox checked-state items remain explicitly deferred.
 
 ## Findings
 
-### DR-008 — Medium: Current form does not enforce trimmed-required field validation
+### DR-009 — Medium: Architecture approval/status was inconsistent
 
-- **Evidence:** The approved requirements document the assumption that Full Name and Address are required after trimming whitespace. The architecture carries this into component responsibilities and submission behavior (§§5 and 8). In `index.html`, the controls use native `required` attributes, while `handleCheckout` does not trim or validate their values. Native required validation rejects empty values but accepts whitespace-only strings. `tests/ecommerce.spec.js` covers only non-empty values, and `tests/unit/app-logic.test.js` invokes checkout without testing invalid field values.
-- **Impact:** The current implementation can report simulated success with whitespace-only values, contrary to the documented assumption.
-- **Recommendation:** Include trimmed-required validation in the implementation plan and add focused tests proving whitespace-only Full Name or Address does not report success, clear the cart, or close the modal. Do not add further format rules without owner confirmation.
-- **Disposition:** **Addressed.** IP-019 implemented the approved trimmed-required behavior, and IP-018 verified whitespace-only Full Name and Address rejection with the modal/cart retained. No further format rule was introduced; evidence is in `verification.md`.
+- **Evidence:** `requirements.md` and orchestrator metadata record architecture approval, but `architecture.md` frontmatter and §1 still said the architecture was Proposed and awaited human approval.
+- **Impact:** Readers could incorrectly treat the architecture as unapproved or infer conflicting workflow state.
+- **Recommendation:** Align architecture metadata with the recorded approval while preserving the separate implementation and production gates.
+- **Disposition:** **Addressed in architecture.** `architecture.md` now states `Approved`, records the 2027-01-01 approval baseline, and says implementation planning/implementation remain separately gated.
 
-## Disposition of prior review findings and explicit deferrals
+### DR-010 — High: Design Review metadata asserted approval before this review's separate approval gate
+
+- **Evidence:** The previous top-level `design-review.md` frontmatter said `Approved`, and its current summary claimed review approval and implementation-planning readiness, while the orchestrator record had Design Review in progress and the current orchestration run requires separate human approval.
+- **Impact:** Stage metadata could authorize or imply progression that the requester did not explicitly approve in this run.
+- **Recommendation:** Set the review status to a pre-approval state and keep Implementation Planning not started until explicit approval.
+- **Disposition:** **Addressed in design review and orchestrator metadata.** This document now says `Ready for Human Approval`; it does not claim approval, and the orchestrator remains at the Design Review stage.
+
+### DR-008 — Medium: Current form now enforces trimmed-required checkout fields
+
+- **Evidence:** `requirements.md` documents the trimmed-required Full Name and Address assumption; `architecture.md` §§5 and 8 trace it; `index.html` trims each value and uses native validity; `verification.md` records whitespace-only unit and Chromium coverage.
+- **Impact:** The earlier risk of whitespace-only checkout success is no longer supported by the current evidence.
+- **Recommendation:** Preserve this narrow rule and do not add additional format or checkbox rules without explicit confirmation.
+- **Disposition:** **Addressed in implementation evidence.** No implementation work is claimed or changed by this review. Existing IP-019/verification evidence is historical context only.
+
+## Disposition of prior review findings and deferrals
 
 | ID | Current disposition |
 |---|---|
-| DR-001 | Checkbox checked-state validation is explicitly deferred. The checkbox control and no-real-payment boundary remain in scope; no checked-state rule is inferred. |
-| DR-002 | Local Storage persistence and its failure/recovery behavior are deferred and are not current architecture gaps or implementation gates. |
-| DR-003 | Production hosting, asset origins, HTTPS, CSP, and security-header delivery are deferred; no production deployment claim is made. |
-| DR-004 | Full test/document-contract reconciliation and CI execution are deferred. This review makes no full-CI or verification claim. |
-| DR-005 | The prior approval-status conflict is resolved. The requirements are approved, and the user approved the revised architecture before this review. |
-| DR-006 | Browser/viewport matrix and accessibility conformance/focus/dialog targets are deferred; no support or conformance claim is made. |
-| DR-007 | A measurable search-performance target is deferred; filtering behavior remains in scope without a latency claim. |
-
-The deferred items listed in `requirements.md` remain future scope. Their absence is not a finding against the current architecture and does not block the current implementation plan.
+| DR-001 | Checkbox checked-state validation remains deferred. The checkbox/no-real-payment boundary is confirmed only. |
+| DR-002 | Local Storage persistence and failure/recovery are deferred; no current architecture gap or gate is added. |
+| DR-003 | Production host, origins, HTTPS, CSP, and security-header delivery remain deferred. |
+| DR-004 | Full test/document-contract reconciliation and CI execution remain deferred. Existing narrow tests are not a full-CI claim. |
+| DR-005 | Prior approval-status conflict was resolved; no risk or implementation gate was accepted by that resolution. |
+| DR-006 | Browser/viewport and accessibility/focus/dialog targets remain deferred. |
+| DR-007 | Search latency target remains deferred; no latency claim is made. |
+| DR-008 | Trimmed-required implementation evidence is addressed; no additional format rule is inferred. |
+| DR-009 | Architecture status inconsistency addressed in `architecture.md`. |
+| DR-010 | Review/progression metadata corrected; Design Review remains pending human approval. |
 
 ## Confirmed decisions
 
-- Cart behavior in the current delivery is in memory only; Local Storage reload persistence is deferred (requirements scope).
-- Checkout is simulation-only. No real payment fields, processing, authorization, charging, or network checkout are in scope.
+- Requirements and architecture are approved for this orchestration run.
+- Cart behavior is in memory only; reload persistence is deferred.
+- Checkout is simulation-only with no real payment fields, processing, authorization, charging, or network checkout.
 - Empty-cart checkout aborts without submission or success.
-- The checkout form includes Full Name, Address, and a simple transient checkbox. The checkbox's checked-state validation is deferred.
-- Full Name and Address are required after trimming whitespace as a documented assumption; no additional format rules are confirmed.
+- The checkout form includes Full Name, Address, and a transient simple checkbox.
+- Full Name and Address are required after trimming whitespace; no additional format rule is confirmed.
+- The checkbox checked-state rule is not confirmed.
 
 ## Review recommendations
 
-- The trimmed-required field behavior and negative cases were added to IP-019 and verified under IP-018.
-- Keep deferred requirements out of current tasks and release gates unless the owner explicitly brings them back into scope.
-- Preserve the transient-data and no-real-payment boundaries; do not claim unimplemented privacy controls or production security delivery as verified.
+- Keep the no-real-payment and transient personal-data boundaries in future implementation and review stages.
+- Do not elevate the existing implementation plan or verification artifacts into this stage's approval.
+- Resolve only separately authorized deferrals when the owner brings them back into scope.
 
-## Open decisions and gates
+## Open decisions and pre-production gates
 
-- **Implementation follow-up:** DR-008 is represented by IP-019 and its verification is recorded under IP-018; this follow-up is closed.
-- **Requirements question:** Any validation beyond the documented trimmed-required Full Name and Address assumption remains unconfirmed; it is not required to plan the current assumption.
-- **Deferred future gates:** Local Storage persistence, production deployment/security-header delivery, full CI reconciliation, browser/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state behavior remain deferred as listed in `requirements.md`.
+- Additional Full Name/Address format rules beyond trimmed-requiredness.
+- Local Storage persistence and recovery contract.
+- Production host, asset origins, HTTPS, CSP, and security headers.
+- Full test/document/CI reconciliation.
+- Browser/viewport and accessibility conformance/focus/dialog targets.
+- Measurable search filtering performance target.
+- Production catalog source.
+- Currency/locale and tax/shipping/discount policy.
+- Cart badge unit/semantics.
+- Checkbox checked-state submission rule.
 
-## Architecture changes and implementation status
+## Architecture changes and stage status
 
-- **Architecture changes:** None. The reviewed architecture is consistent with the approved scope; no cosmetic edits were made.
-- **Code/test changes:** None. This was a static design review; tests were not run.
-- **Readiness:** The user approved this review and authorized Implementation Planning. DR-008's implementation and verification follow-up is complete; explicitly deferred decisions remain outside current scope.
+- **Architecture changes:** `architecture.md` status and approval wording were corrected to match explicit approval evidence. No behavior or scope was changed.
+- **Design-review changes:** this document is now `Ready for Human Approval`, not Approved.
+- **Implementation plan:** no changes made; it remains outside the current stage.
+- **Code/tests:** no production code or tests changed or rerun.
+- **Readiness:** separate human approval is required before Implementation Planning may start.
 
 # Superseded review snapshot: DEV-1 approval-status follow-up (2026-12-29)
 
