@@ -1,62 +1,75 @@
 ---
-title: "Verification - DEV-1 ShopEase Workflow"
-status: "Complete - failures recorded"
-reviewed_commit: "working tree based on 8ab425e45dd9f4c01ac474b850c3296090e64a7a"
-last_updated: 2026-12-28
+title: "DEV-1 Verify — Active scope after IP-019"
+status: "Complete - active-scope unit and Chromium checks passed"
+reviewed_implementation_commit: "31dd4a64c00270bb228ca79ebec0999ff97c7b9"
+review_evidence_commit: "31dd4a64c00270bb228ca79ebec0999ff97c7b9"
+last_updated: 2027-01-01
 ---
 
-# Verification Report
+# Current verification: DEV-1 IP-018
 
 ## Scope and evidence
 
-Read [requirements.md](./requirements.md), [design-review.md](./design-review.md), [architecture.md](./architecture.md), [impl-plan.md](./impl-plan.md), [code-review.md](./code-review.md), [pr-creation.md](./pr-creation.md), [README.md](./README.md), the prior custom workflow agents and skills, and the directly related application, Playwright, test-server, manifest, lockfile, and workflow files.
+Verified current in-scope requirements FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004, AC-006–AC-009, including IP-019 trimmed-required checkout validation and the AC-008 modal-closure assertion. The tested implementation and active-scope documentation are commit `31dd4a64c00270bb228ca79ebec0999ff97c7b9`.
 
-The verification harness uses Node's built-in test runner for unit/document-contract tests and Playwright with Chromium for browser integration. External page requests are intercepted in app-flow tests. The test suite uses only the approved mock token; it does not enter payment-card-shaped data. Verification changes add tests and runner documentation only; production application behavior was not changed.
+Verification ran on branch `feature/dev1-active-scope`, based on `origin/main`. The untracked `.codemie/` directory was excluded and left unchanged. Earlier workflow-agent, README, and VS Code workspace changes are excluded from this branch and the requested PR scope.
+
+The checks cover the approved active requirements only. Explicitly deferred persistence, production deployment/security delivery, full document-contract reconciliation/CI, compatibility/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state behavior were excluded from acceptance.
 
 ## Unit test results
 
-**Command:** `npm.cmd run test:unit` (also executed by `npm.cmd test`)
+**Command:** `npm.cmd run test:unit` (working directory: `shopease-tests`)
+**Exit code:** 0
 
-| Result | Count | Coverage |
+| Result | Count | Details |
 |---|---:|---|
-| Passed | 9 | Catalog initialization, combined case-insensitive filtering, cart totals/persistence, document frontmatter, requirement ID uniqueness, implementation-plan dependency order, code-review checklist structure, verifier-agent skill/frontmatter contract, and PR preparer skill/description-section contract. |
-| Failed | 2 | Storage write failure escapes instead of aborting/reporting; malformed saved-cart JSON throws during app initialization. |
-| Total | 11 | 5 app-logic tests and 6 document-contract tests. |
+| Passed | 10 | All 5 app-logic tests and 5 active-scope document-contract checks. |
+| Failed | 0 | No failures observed. |
+| Total | 10 | Node unit and active-scope document-contract suite. |
+
+**Focused command:** `node --test tests/unit/app-logic.test.js` (working directory: `shopease-tests`) passed **5/5**.
 
 ## Integration test results
 
-**Command:** Playwright Chromium integration suite, run by `npm.cmd test`
+**Command:** `npm.cmd run test:e2e -- --reporter=line` (working directory: `shopease-tests`)
+**Browser:** Playwright Chromium
+**Exit code:** 0
 
 | Result | Count | Coverage |
 |---|---:|---|
-| Passed | 7 | Catalog rendering, search, combined category/search and empty state, cart add/count/total/drawer, cart reload and removal, native required-field rejection, and static-server 404/405 responses. |
-| Failed | 7 | Checkout lacks the approved mock-token control; checkout labels are not programmatically associated; Local Storage read/write failures are not surfaced; third-party assets are requested; repository metadata is served with HTTP 200. |
-| Total | 14 | Existing happy-path flows plus requirement, privacy, accessibility, storage-failure, and static-server checks. |
+| Passed | 17 | Catalog/categories; search; in-memory cart; checkout; validation; regression and containment cases. |
+| Failed | 0 | No failures observed. |
+| Total | 17 | Chromium integration tests. |
 
-The checkout tests stop when the expected mock-token field is absent. They do not enter a token into the current card-details field.
+The run included:
+
+- `checkout contains no card, payment-credential, or mock-token controls` — the checkout control metadata did not match the negative payment/card/token patterns.
+- `320px viewport keeps the header and search within the viewport` — search remained visible and document width did not exceed viewport width.
+- Both whitespace-only Full Name and Address tests — invalid values kept the checkout modal open and the cart unchanged.
+- Successful simulated checkout — success dialog shown, cart reset, and checkout modal hidden.
+- Other active-scope cases included catalog rendering, combined filtering, in-memory cart behavior, valid simulated checkout, missing-required-field handling, associated labels, empty-cart abort, transient checkout data, no external asset requests, and test-server 404/405 and repository-metadata denial.
+
+Checkout tests used ordinary sample name/address values, whitespace-only validation inputs, and the confirmed checkbox only. No payment-card-shaped input or mock token was entered. Local-flow setup blocks external HTTPS requests; no page input was sent to third-party origins.
 
 ## Document content quality
 
-- Frontmatter and required metadata exist in the requirements, architecture, design review, implementation plan, and code-review documents.
-- The requirements contain 11 unique functional IDs, 3 unique non-functional IDs, and 10 unique acceptance-criteria IDs.
-- All implementation-plan dependencies refer to existing tasks that occur earlier in the plan.
-- The code review contains all seven requested checklist areas, severity-ordered findings, validation limits, and PR-readiness status.
-- The PR preparation draft has frontmatter, all requested PR-description sections, changelog text, and a reviewer checklist; its PR readiness status remains NOT READY.
-- Open decisions and blocked implementation/deployment gates are explicit; this report does not treat them as resolved.
-- The final-report quality test in `shopease-tests/tests/unit/verification-report-quality.test.js` passed both checks: valid frontmatter/completed status and required content sections with no unresolved placeholders.
+Requirements, architecture, plan, review, execution, and this report use YAML frontmatter. Active requirement IDs are FR-001–FR-006 and FR-008–FR-012; NFR-001–NFR-002; AC-001–AC-004 and AC-006–AC-009. The focused document-contract tests validate active IDs, task dependencies, and report status without requiring deferred IDs or tasks. `impl-plan.md` keeps explicitly deferred items outside active tasks and dependencies. No repository-root GitHub Actions workflow exists; the nested Playwright YAML is not an active workflow, so no CI result is claimed.
+
+**Report-quality check:** `npm.cmd run test:quality` (working directory: `shopease-tests`) passed **2/2**, exit code **0**, on the final-report draft. The same command will be rerun after recording this result.
 
 ## Findings and blockers
 
-1. **High — Test server exposes repository files.** The server root is the repository, and the integration test received HTTP 200 for `/.git/config`. The page also attempts to load remote executable JavaScript. Serve only public app files and deny repository metadata before using this server with the page.
-2. **High — Checkout requirement is not implemented.** The current UI still has a “Card Details” field; the mock-token success test cannot find the required control. Implement the approved non-payment token and verify it is not persisted or transmitted before claiming checkout requirements are met.
-3. **High — Storage failures violate AC-009.** Unit and browser tests show write errors escape and read errors prevent normal startup without a user-visible error. The affected cart operation must be aborted with clear feedback.
-4. **Medium — Checkout labels are not programmatically associated.** The accessibility integration check found unassociated checkout labels. This is a WCAG-related failure, not a complete WCAG conformance assessment.
-5. **Medium — External assets remain.** The page attempts requests to third-party script, stylesheet, and image origins, contrary to the same-origin/security gates recorded in the architecture and design review.
-6. **Medium — Exact viewport and full accessibility verification remain blocked.** The viewport decision remains open. Automated smoke tests cannot establish WCAG 2.2 AA conformance.
-7. **Not verified — Static-server filesystem I/O failures.** The suite covers missing files and unsupported methods, but does not inject permission or stream-read failures; the handling concern recorded in `code-review.md` remains open.
+1. **In-scope behavior:** all 5 app-logic tests, 5 active-scope document-contract checks, and 17 Chromium integration tests passed, including whitespace-only validation for both fields and successful checkout modal closure.
+2. **Document contracts:** tests validate the active requirements and plan shape; full reconciliation of every deferred document contract remains out of scope.
+3. **Deferred scope:** no persistence, production deployment/security-header delivery, CI gate, compatibility/accessibility target, quantitative performance target, catalog/commercial policy, or checkbox checked-state claim is verified.
+4. **Other limitations:** only Chromium was run; no dependency advisory scan, production deployment, or broad accessibility assessment was performed. No repository-root CI workflow was found.
 
 ## Final verification status
 
-The aggregate command `npm.cmd test` ran both suites against the current workflow files and exited with code 1: **25 tests total, 16 passed, 9 failed**. The failures are reproducible checks for existing product/security gaps, not dependency installation failures. JavaScript syntax checks for the test runner, tests, and Playwright configuration passed. The report content-quality suite passed both checks after the final report edit.
+**IP-018 active-scope verification: PASS.** `npm.cmd run test:unit` passed 10/10 active logic and document-contract checks; the Chromium integration suite passed 17/17; and the report-quality check passed 2/2. Full deferred-scope reconciliation and production readiness are not claimed.
 
-The verification artifact is complete, but product verification is **blocked** by the repository-file exposure and the checkout, storage-error, and accessibility failures above. Do not mark product verification complete until those implementation defects are addressed and the suites pass. No dependency advisory scan or deployment test was run.
+This result does not establish full product, production, or PR readiness. Explicitly deferred items remain outside current acceptance and are not represented as blockers or passed gates. No product decision was resolved, no dependency was added, no network-dependent advisory scan was run, and no deployment or PR was performed.
+
+# Prior verification snapshot (2026-12-29)
+
+The following verification is retained as historical evidence for the earlier Ready scope. Its counts and conclusions do not describe the current narrowed scope.

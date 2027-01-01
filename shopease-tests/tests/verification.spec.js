@@ -14,34 +14,64 @@ test('category and partial search filters compose and show an empty state', asyn
   await expect(page.locator('#productGrid')).toContainText('No products found.');
 });
 
-test('cart survives reload and quantity decrement removes the final item', async ({ page }) => {
+test('cart quantity updates and decrement removes the final item in memory', async ({ page }) => {
   await page.getByRole('button', { name: 'Add to Cart' }).first().click();
   await page.locator('#cartItemsList button').nth(1).click();
   await expect(page.locator('#cartCount')).toHaveText('2');
-  await expect(page.locator('#cartTotal')).toHaveText('$159.98');
+  await expect(page.locator('#cartTotal')).toHaveText('159.98');
 
   await page.reload();
-  await expect(page.locator('#cartCount')).toHaveText('2');
-  await page.locator('#cartItemsList button').first().click();
-  await page.locator('#cartItemsList button').first().click();
+  await expect(page.locator('#cartCount')).toHaveText('0');
+  await page.getByRole('button', { name: 'Add to Cart' }).first().click();
+  await page.getByRole('button', { name: 'Remove' }).click();
   await expect(page.locator('#cartCount')).toHaveText('0');
 });
 
-test('checkout exposes only the labeled mock token and keeps it transient', async ({ page }) => {
+test('checkout exposes only transient labeled fields and a simple checkbox', async ({ page }) => {
   await page.getByRole('button', { name: 'Add to Cart' }).first().click();
   await page.getByRole('button', { name: 'Proceed to Checkout' }).click();
 
-  const mockToken = page.getByRole('textbox', { name: 'Mock checkout token' });
-  await expect(mockToken).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Full Name' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Address' })).toBeVisible();
+  const simulationCheckbox = page.getByRole('checkbox', { name: 'This is a simulated checkout' });
+  await expect(simulationCheckbox).toBeVisible();
   const requests = [];
   page.on('request', request => requests.push(request.postData() || ''));
-  await page.fill('input[placeholder="John Doe"]', 'Sample Shopper');
-  await page.fill('textarea', '100 Test Street');
-  await mockToken.fill('45456');
+  await page.getByRole('textbox', { name: 'Full Name' }).fill('Sample Shopper');
+  await page.getByRole('textbox', { name: 'Address' }).fill('100 Test Street');
+  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Complete Order' }).click();
 
-  expect(await page.evaluate(() => localStorage.getItem('shopease_cart'))).not.toContain('45456');
-  expect(requests.join('\n')).not.toContain('45456');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Sample Shopper');
+  expect(requests.join('\n')).not.toContain('Sample Shopper');
+  await expect(page.locator('#cartCount')).toHaveText('0');
+});
+
+test('checkout contains no card, payment-credential, or mock-token controls', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add to Cart' }).first().click();
+  await page.getByRole('button', { name: 'Proceed to Checkout' }).click();
+
+  const controlMetadata = await page.locator('#checkoutForm input, #checkoutForm textarea, #checkoutForm select, #checkoutForm button')
+    .evaluateAll(controls => controls.map(control =>
+      [
+        Array.from(control.attributes, attribute => `${attribute.name}=${attribute.value}`).join(' '),
+        control.labels ? Array.from(control.labels, label => label.textContent).join(' ') : '',
+        control.textContent,
+      ].join(' ')
+    ).join('\n'));
+  expect(controlMetadata).not.toMatch(/card|payment|credit|debit|cc.?number|cc.?csc|cvv|cvc|security.?code|token/i);
+});
+
+test('320px viewport keeps the header and search within the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+
+  await expect(page.locator('.header-search')).toBeVisible();
+  await expect(page.locator('#searchInput')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewportWidth: document.documentElement.clientWidth,
+    documentWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
 });
 
 test('checkout rejects submission when required fields are missing', async ({ page }) => {
@@ -63,36 +93,6 @@ test('checkout fields have programmatically associated labels', async ({ page })
   expect(unassociatedLabels).toEqual([]);
 });
 
-test('Local Storage write failure is surfaced without applying the cart action', async ({ page }) => {
-  await page.addInitScript(() => {
-    const originalSetItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function setItem(key, value) {
-      if (key === 'shopease_cart') {
-        throw new DOMException('Storage unavailable', 'QuotaExceededError');
-      }
-      return originalSetItem.call(this, key, value);
-    };
-  });
-  await page.goto('/index.html');
-  await page.getByRole('button', { name: 'Add to Cart' }).first().click();
-  await expect(page.getByRole('alert')).toContainText(/storage|cart|persist/i);
-  await expect(page.locator('#cartCount')).toHaveText('0');
-});
-
-test('Local Storage read failure is reported without crashing the page', async ({ page }) => {
-  await page.addInitScript(() => {
-    const originalGetItem = Storage.prototype.getItem;
-    Storage.prototype.getItem = function getItem(key) {
-      if (key === 'shopease_cart') {
-        throw new DOMException('Storage unavailable', 'SecurityError');
-      }
-      return originalGetItem.call(this, key);
-    };
-  });
-  await page.goto('/index.html');
-  await expect(page.getByRole('alert')).toContainText(/storage|cart|persist/i);
-});
-
 test('page does not request third-party scripts or product assets', async ({ page }) => {
   const externalRequests = [];
   page.on('request', request => {
@@ -102,6 +102,12 @@ test('page does not request third-party scripts or product assets', async ({ pag
   });
   await page.goto('/index.html');
   expect(externalRequests).toEqual([]);
+});
+
+test('empty cart abort does not open checkout or show success', async ({ page }) => {
+  await page.locator('#cartCountButton').click();
+  await page.getByRole('button', { name: 'Proceed to Checkout' }).click();
+  await expect(page.locator('#checkoutModal')).toHaveClass(/hidden/);
 });
 
 test('test server does not expose repository metadata', async ({ request }) => {

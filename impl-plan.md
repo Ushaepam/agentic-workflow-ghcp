@@ -1,136 +1,128 @@
 ---
-title: "Implementation Plan - Online Product Browsing and Seamless Checkout"
-status: "In progress - architecture baseline approved; implementation gates remain"
+title: "Implementation Plan - DEV-1 narrowed scope"
+status: "IP-019 implementation and IP-018 active-scope verification complete"
 source:
-  - architecture.md
   - requirements.md
+  - architecture.md
   - design-review.md
-last_updated: 2026-12-28
+  - verification.md
+  - index.html
+  - shopease-tests/package.json
+  - shopease-tests/playwright.config.js
+  - shopease-tests/tests/ecommerce.spec.js
+  - shopease-tests/tests/unit/app-logic.test.js
+last_updated: 2027-01-01
 ---
 
-# Implementation Plan: Online Product Browsing and Seamless Checkout
+# Implementation Plan: DEV-1
 
-## Plan status and approval evidence
+## 1. Plan status and approval evidence
 
-The requester approved [architecture.md](./architecture.md) as the implementation baseline and confirmed the product decisions recorded in [requirements.md](./requirements.md). This authorizes staged implementation, not deployment or bypassing the remaining design/security gates. Task status reflects confirmed decisions and the verified portable test setup.
+The requirements and revised architecture are approved for this delivery. The user approved the architecture on 2027-01-01, approved the Design Review, and approved this plan before implementation began. See `requirements.md`, `architecture.md`, and `design-review.md`.
 
-The tasks below are ordered by dependency. Security-sensitive checkout work, implementation, and release remain blocked until the architecture is explicitly approved and the corresponding owner decisions are recorded.
+The revised architecture is approved (not merely proposed) for the documented current scope. Its source commit is `7b1173ca32bfea7ceab6140bb846dadad936d91d`; the approved Design Review is `85cf97a6aa0cefca18bc0222ad28f86a31a55ee`.
 
-## Scope and assumptions
+The existing implementation already contains the catalog, search/filter, in-memory cart, transient simulation checkout, and empty-cart guard. The earlier verification results predate the current scope update. Current IP-018 results are recorded in [verification.md](./verification.md).
 
-- Deliver the static browser application described in the DEV-1 requirements and proposed architecture.
-- Keep real payment processing, a backend, and a catalog API out of scope.
-- Use browser-native JavaScript modules and static assets unless an approved decision changes the architecture.
-- Continue Playwright for browser-level verification; make its execution portable.
-- Production feature implementation remains gated; IP-007 test infrastructure is complete.
+## 2. Scope boundary and assumptions
 
-## Dependency-ordered task list
+### Current delivery
 
-Tasks are listed in topological order: prerequisites appear before dependent work.
+- Implement and verify only the approved active requirements: FR-001–FR-006, FR-008–FR-012, NFR-001–NFR-002, and AC-001–AC-004, AC-006–AC-009.
+- Retain browser-only static delivery, the repository's existing sample catalog, in-memory cart behavior, numeric total, and local simulated checkout.
+- Require Full Name and Address after trimming whitespace, as documented in the requirements assumption. Do not invent additional field-format rules.
+- Keep checkout form values transient. Do not add real payment fields, payment processing, authorization, charging, or network checkout.
+- Keep the simulation checkbox available but do not invent a checked-state validation rule.
 
-| ID | Priority | Task and outcome | Depends on | Status | Acceptance / verification |
-|---|---|---|---|---|---|
-| IP-001 | P0 | Confirm the architecture may be used as the planning baseline and record the disposition of its review. This does not authorize implementation or close the production gates. | — | Done: requester approval recorded | Requester approved the architecture baseline; remaining gates are documented in `architecture.md` and `design-review.md`. |
-| IP-002 | P0 | Decide safe checkout input semantics. Confirm whether the requested required card-details field may be replaced by a clearly non-payment mock token; explicitly prohibit real payment credentials for the demo. Update `requirements.md` and `architecture.md` after the owner decision. | IP-001 | Done: decision documented | Requirements and architecture specify a non-payment mock token and prohibit soliciting or accepting real payment-card credentials; DR-002 disposition updated. |
-| IP-003 | P1 | Decide monetary representation and display. Confirm currency, locale, and formatting; record the integer-minor-unit approach for implementation and update requirements. | IP-001 | Done: currency/locale documented; arithmetic verification remains | Requirements and architecture specify USD/en-US; integer-minor-unit arithmetic is identified for implementation and verification. |
-| IP-004 | P1 | Decide browser, viewport, and accessibility acceptance scope. Specify supported browser/viewport coverage and accessibility/keyboard criteria; update requirements and architecture traceability. | IP-001 | Blocked: exact desktop viewport dimensions | Current stable Chromium, desktop-only scope, and WCAG 2.2 AA are documented; exact viewport dimensions need owner confirmation. |
-| IP-005 | P1 | Decide cart persistence recovery behavior. Define the user-visible response for Local Storage unavailable, corrupt, or quota-exceeded cases, including whether in-memory cart use continues. | IP-001 | Done: abort-and-error behavior documented | Requirements specify aborting the affected cart action and displaying an error on Local Storage read/write failure; architecture describes validation and no success-shaped persistence claim. |
-| IP-006 | P1 | Select the static hosting target and deployment security-header approach. Confirm how HTTPS and the intended Content Security Policy will be configured and tested. | IP-001 | Blocked: deployment decision | Hosting target and CSP delivery mechanism remain undecided; required origins/directives must be reviewed against local assets. |
-| IP-007 | P1 | Baseline a portable Playwright workflow. Replace machine-specific `file:///` paths with a local static server and portable `baseURL`; add documented package scripts and verify the current browser tests run. | IP-001 | Done: five Chromium tests passed | `npm.cmd test -- --reporter=line` passed all five tests using the local static server and relative routes; no user-specific absolute path remains in the suite. |
-| IP-008 | P0 | Finalize and approve the implementation baseline after decisions. Update all linked documents, close or explicitly defer each architecture review gate, and establish the work's implementation start condition. | IP-002, IP-003, IP-004, IP-005, IP-006, IP-007 | Blocked: viewport and deployment/security gates | Requester baseline approval is recorded; exact viewport and hosting/CSP decisions, plus disposition of remaining security gates, are outstanding. |
-| IP-009 | P1 | Prepare static assets and security boundary. Remove runtime third-party scripts, bring reviewed CSS/icons and sample images under same-origin control, and configure the agreed CSP/HTTPS deployment behavior. | IP-006, IP-008 | Blocked: approved baseline and hosting/CSP decision | Browser network inspection shows only approved asset origins; deployed headers enforce the agreed policy; no third-party executable code runs in the checkout page. |
-| IP-010 | P1 | Create the browser-native module structure and application bootstrap. Separate app initialization, static product data, catalog discovery, cart actions, persistence, checkout validation/mock, and UI rendering according to architecture. | IP-007, IP-008, IP-009 | Blocked: approved baseline, portable test workflow, and asset strategy | Modules load from the static site; each component has a clear responsibility; no backend/build tool is added unless approved. |
-| IP-011 | P1 | Implement static product catalog and responsive desktop discovery UI. Render product image/title/category/price; implement combined case-insensitive partial search and category filtering; ensure search is accessible at the agreed desktop viewport. | IP-010 | Blocked: module foundation | Tests cover all category options, combined query/filter behavior, no-results state, live search, and agreed desktop viewport targets. |
-| IP-012 | P1 | Implement cart state and calculations. Add items, adjust/decrement quantities, remove zero-quantity items, calculate total units and item subtotals using the approved money representation. | IP-003, IP-010 | Blocked: approved currency/data representation and module foundation | Unit or browser tests cover add, increase, decrement-to-remove, remove, badge count, and subtotal arithmetic. |
-| IP-013 | P1 | Implement versioned Local Storage persistence and recovery. Store only cart schema version, product IDs, and positive integer quantities; validate/rehydrate from catalog and implement the approved failure behavior. | IP-005, IP-010, IP-012 | Blocked: persistence decision, cart state, and module foundation | Tests cover reload restoration, unknown IDs, invalid quantities/schema, parse failure, access/quota failure, and visible recovery behavior. |
-| IP-014 | P0 | Implement safe simulated checkout. Use the approved non-payment field semantics, validate required name/address/input, avoid payment API/network calls, clear transient input, and only clear cart after simulated success. | IP-002, IP-010, IP-012 | Blocked: safe checkout decision, module foundation, and cart state | Tests confirm successful simulation, validation failure, cart clear/confirmation, and no card-like value in storage, URL, requests, analytics, or logs. |
-| IP-015 | P1 | Implement accessible responsive cart drawer and checkout interactions. Define labels, keyboard operation, focus entry/return, Escape/dismiss behavior, and status announcements according to the agreed accessibility criteria. | IP-004, IP-011, IP-012, IP-014 | Blocked: accessibility decision and dependent UI/checkout features | Automated/manual checks verify agreed keyboard/focus behavior and responsive targets; no modal/drawer blocks access without a documented way to exit. |
-| IP-016 | P1 | Integrate end-to-end and privacy regression coverage. Extend Playwright for search/filter, full cart lifecycle, persistence and recovery, checkout, responsive behavior, accessibility-critical interactions, outbound-request checks, and CSP. | IP-009, IP-011, IP-013, IP-014, IP-015 | Blocked: app components and security boundary | Portable suite passes; assertions cover the agreed acceptance criteria and prevent checkout data/network leakage. |
-| IP-017 | P2 | Deploy to the approved static host and verify release behavior. Publish static assets, confirm HTTPS/CSP, run supported tests against the deployed build, and document rollback/redeployment steps. | IP-006, IP-009, IP-016 | Blocked: deployment choice, secured build, and passing verification | Deployed site loads on agreed browsers/viewports; CSP and network checks pass; release evidence and rollback steps are recorded. |
+### Explicitly deferred / out of scope
 
-## Blocked tasks
+The following items are not current implementation tasks, blockers, prerequisites, or acceptance criteria. Preserve their IDs and rationale for future scope only:
 
-The requester has approved the architecture baseline and confirmed several product decisions. Remaining blockers:
+| Prior ID(s) | Deferred item | Source / rationale |
+|---|---|---|
+| IP-011, IP-012; DR-002; prior FR-007 / AC-005 | Local Storage reload persistence and its read, corruption, write, recovery, and post-checkout empty-cart persistence behavior. | `requirements.md` defers the storage contract because failure and recovery behavior remains unsettled. |
+| IP-013; DR-003 | Production host and asset-origin selection, HTTPS, CSP, and security-header delivery. | Deployment and security-delivery decisions remain unselected; no production deployment claim is made. |
+| IP-017; DR-004 | Full test/document-contract reconciliation and CI execution gate. | Full CI scope remains deferred and unverified; narrow tests do not constitute a full CI pass. |
+| IP-015; DR-006 | Supported browser/version and viewport matrix, and accessibility conformance/focus/dialog targets. | Targets are not established; no compatibility or conformance claim is made. |
+| IP-016; DR-007 | Measurable search response-time/performance target. | Filtering remains in scope, but no measurable latency target is specified. |
+| IP-014 | Production catalog source/API decision. | The existing sample catalog is interim only; the production source remains undecided. |
+| IP-014 | Currency/locale and tax, shipping, or discount rules. | No commercial calculation or formatting policy is selected. |
+| IP-014 | Cart badge unit/semantics. | Quantity versus distinct-product meaning remains undecided. |
+| IP-005 / IP-014; DR-001 | Whether the simulation checkbox must be checked to submit. | The checkbox and no-real-payment boundary are confirmed; checked-state validation is deferred. |
 
-- **IP-004:** Exact desktop viewport dimensions remain unresolved.
-- **IP-006:** Static host and CSP/header delivery are unresolved.
-- **IP-008:** Remaining viewport, host/CSP, and security gates need a documented disposition before dependent production work begins.
-- **IP-009–IP-017:** Implementation/deployment tasks depend on the approved baseline and their listed predecessor tasks.
+Real payment processing, accounts, databases, and cross-device synchronization are also outside the approved scope.
 
-IP-007 is complete with passing test evidence. IP-001 through IP-003 and IP-005 record confirmed decisions. No downstream feature or deployment task is marked ready while its listed prerequisites remain blocked.
+## 3. Dependency-ordered implementation and verification tasks
 
-## Dependency overview
+`Done` records existing in-scope implementation and the prior narrow verification evidence in `verification.md`; it does not claim that the current scope has been freshly reverified. `Ready` tasks may start after explicit approval of this plan. No active task depends on a deferred item.
+
+| ID | Priority | Task and concrete outcome | Depends on | Status | Acceptance / verification criteria |
+|---|---:|---|---|---|---|
+| IP-001 | P1 | Preserve the existing Playwright and Node test infrastructure. | — | Done | `shopease-tests/package.json`, Playwright configuration, unit/E2E scripts, and local static server are present. |
+| IP-002 | P1 | Render the repository's six static sample products with image, title, category, price, and responsive grid presentation. | IP-001 | Done | Current `index.html` contains the six sample products; prior Chromium verification passed catalog rendering. Production catalog source remains deferred. |
+| IP-003 | P1 | Combine search text and All/Electronics/Apparel/Home filtering as controls change. | IP-001, IP-002 | Done | Current browser logic composes category and case-insensitive name search; prior Chromium verification covered filtering. No latency or browser-matrix claim is made. |
+| IP-004 | P1 | Support in-memory add, drawer opening, quantity changes, removal, item count, and numeric total. | IP-001, IP-002 | Done | Current browser logic and prior unit/Chromium verification cover cart operations. No persistence or badge semantics are claimed. |
+| IP-005 | P0 | Provide Full Name, Address, and the simple simulation-only checkbox; do not solicit real payment details. | IP-001, IP-004 | Done | Current form contains labeled fields and checkbox with no card/payment controls; prior Chromium verification covered the control boundary. Checkbox checked-state is deferred. |
+| IP-006 | P0 | Keep checkout values transient and clear the form when the checkout flow ends. | IP-005 | Done | Current close/success path resets the form; prior unit/Chromium verification covered transient behavior. |
+| IP-007 | P0 | Abort empty-cart checkout without submission or success. | IP-004 | Done | Current `openCheckout` guard prevents opening for an empty cart; prior unit/Chromium verification covered empty-cart abort. |
+| IP-008 | P0 | Preserve regression checks for the no-real-payment boundary and absent card/payment controls. | IP-001, IP-005 | Done | Existing browser tests include negative assertions for card/payment controls; prior verification reports the payment-control regression passing. |
+| IP-009 | P1 | Maintain focused unit and browser coverage for active catalog, filtering, cart, transient checkout, and empty-cart behavior. | IP-002, IP-003, IP-004, IP-005, IP-006, IP-007, IP-008 | Done | Prior `verification.md` records 13/13 unit/document-contract and 15/15 Chromium tests. Results predate the current scope update; IP-018 requires a new run. |
+| IP-010 | P1 | Keep the local test server limited to public application files and exclude repository metadata. | IP-001 | Done | Prior Chromium verification reports repository-metadata and unsupported-path checks passing. |
+| IP-019 | P1 | Enforce trimmed-required validation for Full Name and Address in simulated checkout, without adding other format rules. | IP-005, IP-006 | Done | `node --test tests/unit/app-logic.test.js` passed 5/5; checkout-focused Playwright tests passed 8/8, including separate whitespace-only Full Name and Address cases. Invalid submission retains the modal/cart and shows native validity failure. Trace: DR-008, requirements assumption, architecture §§5 and 8. |
+| IP-018 | P1 | Re-run narrow integrated verification for the active scope after IP-019 and review. | IP-009, IP-010, IP-019 | Done | `npm.cmd run test:unit` passed 10/10 active logic/document-contract checks; `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests; `npm.cmd run test:quality` passed 2/2. Full deferred-scope reconciliation, CI, compatibility/accessibility, performance, persistence, and production-delivery are not claimed. |
+
+## 4. Blocked tasks
+
+There are **no blocked in-scope implementation tasks**. The question about any additional field-format rules does not block the documented trimmed-required assumption; do not add such rules without confirmation.
+
+Explicitly deferred work is listed in §2 for traceability and is not represented as a blocked task or prerequisite.
+
+## 5. Dependency overview
 
 ```mermaid
 flowchart TD
-    IP001[IP-001 Approve architecture]
-    IP002[IP-002 Safe checkout decision]
-    IP003[IP-003 Currency and locale]
-    IP004[IP-004 Browser and accessibility targets]
-    IP005[IP-005 Persistence recovery]
-    IP006[IP-006 Host and CSP]
-    IP007[IP-007 Portable Playwright]
-    IP008[IP-008 Final approved baseline]
-    IP009[IP-009 Secure static assets]
-    IP010[IP-010 Module foundation]
-    IP011[IP-011 Catalog and discovery]
-    IP012[IP-012 Cart logic]
-    IP013[IP-013 Persistence]
-    IP014[IP-014 Safe checkout]
-    IP015[IP-015 Accessible interactions]
-    IP016[IP-016 Integration and privacy tests]
-    IP017[IP-017 Deployment]
-
-    IP001 --> IP002
-    IP001 --> IP003
-    IP001 --> IP004
+    IP001[IP-001 Test infrastructure - Done] --> IP002[IP-002 Sample catalog - Done]
+    IP001 --> IP003[IP-003 Search and category - Done]
+    IP002 --> IP003
+    IP001 --> IP004[IP-004 In-memory cart - Done]
+    IP002 --> IP004
+    IP004 --> IP005[IP-005 Simulation checkout controls - Done]
     IP001 --> IP005
-    IP001 --> IP006
-    IP001 --> IP007
-    IP002 --> IP008
-    IP003 --> IP008
-    IP004 --> IP008
+    IP005 --> IP006[IP-006 Transient checkout - Done]
+    IP004 --> IP007[IP-007 Empty-cart abort - Done]
+    IP001 --> IP008[IP-008 Payment-control regression tests - Done]
     IP005 --> IP008
-    IP006 --> IP008
-    IP007 --> IP008
+    IP002 --> IP009[IP-009 Narrow behavior tests - Done]
+    IP003 --> IP009
+    IP004 --> IP009
+    IP005 --> IP009
     IP006 --> IP009
+    IP007 --> IP009
     IP008 --> IP009
-    IP007 --> IP010
-    IP008 --> IP010
-    IP009 --> IP010
-    IP010 --> IP011
-    IP010 --> IP012
-    IP003 --> IP012
-    IP005 --> IP013
-    IP010 --> IP013
-    IP012 --> IP013
-    IP002 --> IP014
-    IP010 --> IP014
-    IP012 --> IP014
-    IP004 --> IP015
-    IP011 --> IP015
-    IP012 --> IP015
-    IP014 --> IP015
-    IP009 --> IP016
-    IP011 --> IP016
-    IP013 --> IP016
-    IP014 --> IP016
-    IP015 --> IP016
-    IP006 --> IP017
-    IP009 --> IP017
-    IP016 --> IP017
+    IP001 --> IP010[IP-010 Test-server containment - Done]
+    IP005 --> IP019[IP-019 Trimmed-required validation - Done]
+    IP006 --> IP019
+    IP009 --> IP018[IP-018 Active-scope verification - Done]
+    IP010 --> IP018
+    IP019 --> IP018
 ```
 
-## Suggested execution phases
+The graph contains only current-scope tasks. Deferred items have no dependency edges into current implementation or verification.
 
-1. **Approval and decisions:** IP-001 through IP-003 and IP-005 are complete; resolve IP-004 and IP-006. IP-007 portable testing is complete.
-2. **Baseline and secure foundation:** Close or explicitly defer all remaining review gates in IP-008, then complete IP-009 and IP-010.
-3. **Independent feature work:** Implement catalog/discovery (IP-011) and cart domain behavior (IP-012); then persistence (IP-013) and checkout (IP-014) after their specific gates.
-4. **Integration and release:** Complete accessible interactions (IP-015), end-to-end/privacy verification (IP-016), then static deployment (IP-017).
+## 6. Suggested execution phases and exit criteria
 
-### Phase exit criteria
+### Phase 1 — Complete the remaining active behavior
 
-- **Phase 1:** Architecture approval and resolved product decisions are recorded; viewport and hosting/CSP decisions are closed; test execution is portable.
-- **Phase 2:** Local same-origin assets, approved CSP approach, and module boundaries are in place.
-- **Phase 3:** Feature behavior passes focused tests and conforms to confirmed requirements.
-- **Phase 4:** Integrated tests, privacy/security checks, and deployment verification pass on the agreed target matrix.
+IP-019 is complete after the user approved this plan.
+
+**Exit criteria met:** focused unit and checkout browser tests reject whitespace-only Full Name and Address; invalid submission retains the modal/cart; the existing valid checkout browser test passes; no additional validation or checkbox rule was introduced.
+
+### Phase 2 — Reverify active scope
+
+IP-018 was completed after the Review stage.
+
+**Exit criteria met:** active logic/document-contract checks, Chromium integration tests, and report-quality checks pass; `verification.md` records the commands, counts, and limits claims to the tested scope.
+
+### Deferred future work
+
+Items in §2 require a separately authorized future scope and do not gate the current plan's implementation or verification.
