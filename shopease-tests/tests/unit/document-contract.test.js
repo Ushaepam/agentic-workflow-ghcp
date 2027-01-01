@@ -137,7 +137,9 @@ test('PR preparation distinguishes the merged prior PR from the published follow
   assert.match(report, /Published head SHA: `fea58945ed63f290eb7612b402d4fdee14ed7ea8`/);
   assert.match(report, /### Current follow-up publication: PR #2/);
   assert.match(report, /Result: \*\*OPEN\*\*/);
-  assert.match(report, /Published head SHA at creation: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765`/);
+  assert.match(report, /Initial published head SHA: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765`/);
+  assert.match(report, /Latest verified head SHA: `8eef5ba289b97f55d4e85e2d87f491976d4d0d23`/);
+  assert.match(report, /24 files; 495 additions, 145 deletions/);
   assert.match(report, /no checks/i);
 });
 

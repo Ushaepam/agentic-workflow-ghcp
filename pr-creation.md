@@ -19,7 +19,7 @@ last_updated: 2027-01-01
 | Requested scope | Pass | The user requested updates to all workflow agents, skills, related files, and repeatable PR-creation details, and authorized a separate follow-up PR after PR #1 merged. |
 | Product requirements/design/plan | Not applicable to workflow docs | No product implementation is changed. Existing DEV-1 requirements and plan are already included in merged PR #1; they do not authorize a new product scope. |
 | Code review | Pass | Independent review of the exact `origin/main...HEAD` diff plus current report/test changes found no actionable findings. See `code-review.md`; final changes must be committed and the clean branch rechecked before publish. |
-| Verification | Pass | On this fresh-base branch, `npm.cmd run test:unit` passed 13/13, `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests, `npm.cmd run test:quality` passed 2/2, and `git diff --check` passed. |
+| Verification | Pass | On this fresh-base branch, `npm.cmd run test:unit` passed 14/14, `npm.cmd run test:e2e -- --reporter=line` passed 17/17 Chromium tests, `npm.cmd run test:quality` passed 2/2, and `git diff --check` passed. |
 | Branch and worktree | Pass | `feature/workflow-pr-lifecycle` is based on current `origin/main` at merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`; the intended files were committed, pushed, and the final worktree is clean. |
 | CI | No checks reported for PR #2 | `gh pr checks 2 --repo Ushaepam/agentic-workflow-ghcp` reported no checks. Local test results are recorded; no CI result is claimed. |
 | Secrets and unintended files | Pass for inspected working tree | The changes are workflow docs, a contract test, and reports. `.codemie/` and unrelated workspace settings remain excluded. |
@@ -107,10 +107,10 @@ This change standardizes activity completion across all workflow agents and skil
 - URL: https://github.com/Ushaepam/agentic-workflow-ghcp/pull/2
 - Result: **OPEN**, not merged.
 - Base/head: `main` / `feature/workflow-pr-lifecycle`.
-- Published head SHA at creation: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765`.
-- Changed files: 21 (235 additions, 147 deletions at creation).
+- Initial published head SHA: `eb6c8574dbbefc2b23dffe0390b3b68ac309a765` (21 files; 235 additions, 147 deletions).
+- Latest verified head SHA: `8eef5ba289b97f55d4e85e2d87f491976d4d0d23` (24 files; 495 additions, 145 deletions).
 - Checks: `gh pr checks 2 --repo Ushaepam/agentic-workflow-ghcp` reported no checks; no CI pass is claimed.
-- GitHub read-back confirmed the title, OPEN state, base/head, head SHA, and file count.
+- GitHub read-back confirmed the title, OPEN state, base/head, latest head SHA, and file count.
 
 # Historical readiness assessment (2026-12-28)
 
