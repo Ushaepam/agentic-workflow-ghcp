@@ -1,6 +1,6 @@
 ---
 title: "Code Review - DEV-1 feature/dev1-active-scope"
-status: "Expanded workflow review: one Medium finding; PR update not ready"
+status: "Narrow follow-up: Medium finding resolved; follow-up remains unpublished"
 reviewed_commit: "fea58945ed63f290eb7612b402d4fdee14ed7ea8"
 base_commit: "bd4707a8ac1ea48b01073023b6b7892ab5c8b6e4"
 review_scope: "Current working-tree diff against origin/main"
@@ -51,7 +51,48 @@ last_updated: 2027-01-01
 
 ## PR readiness
 
-The expanded workflow/documentation diff has **one unresolved Medium finding** and is **not ready for a PR #1 update** until `pr-creation.md` distinguishes the existing PR from the not-yet-published expanded update and records a verified head SHA after authorized publication. The existing PR remains open; no PR was created or updated.
+At the time of the expanded-scope review, the workflow/documentation diff had **one Medium publication-record finding** and was **not ready for a PR #1 update**. That finding is resolved by the narrow follow-up below; the follow-up itself remains unpublished and no PR was created or updated.
+
+# Narrow follow-up review: publication-state correction
+
+## Findings
+
+### Medium finding disposition — Resolved
+
+- **Location:** `pr-creation.md:3,12-26,94-105`; contract evidence at `shopease-tests/tests/unit/document-contract.test.js:132-139`; verification evidence at `verification.md:21-23,34-37,58-69`.
+- **Original problem:** The prior expanded-scope report could leave readers unclear whether the existing PR, the merged revision, or the later workflow-only working-tree changes were published.
+- **Follow-up result:** The current `pr-creation.md` now distinguishes the PR record into **Previous publication: PR #1** and **Current follow-up publication**. It explicitly says PR #1 is **MERGED**, records the exact published head `fea58945ed63f290eb7612b402d4fdee14ed7ea8`, merge commit `5a003fd747b7a250d2f92a261c1aab98b44f4bec`, merge timestamp `2027-01-01T08:04:23Z`, and states that the workflow-agent/skill follow-up remains **NOT PUBLISHED**. It also states that no follow-up PR was created.
+- **Contract correction:** `document-contract.test.js:132-139` now asserts the merged-PR heading, merged result, exact published head SHA, and a subsequent-not-published record.
+- **Impact of disposition:** A reader can distinguish historical publication of PR #1 from the unpublished local/current follow-up. No published-state ambiguity remains in the corrected top-level sections.
+- **Minimal fix/status:** No further source correction is required for this finding. The Medium finding is **Resolved**. Any future PR still requires separate authorization and verified GitHub read-back.
+
+No remaining actionable finding was identified in this narrow follow-up.
+
+## Checklist coverage
+
+| Area | Result | Evidence / limitation |
+|---|---|---|
+| Correctness | No findings in reviewed scope | The top-level publication and readiness sections distinguish the merged PR from the unpublished follow-up; exact PR #1 head and merge commit metadata are retained. |
+| Security and privacy | No findings in reviewed scope | The follow-up record contains no credentials or secret values. No external publication action was taken. |
+| Error handling | No findings in reviewed scope | The record uses explicit merged and not-published states and does not present missing CI checks as a pass. |
+| Test coverage | No findings in reviewed scope | The contract test asserts the merged-PR heading/result, exact published head SHA, and explicit NOT PUBLISHED follow-up state. |
+| Code clarity | No findings in reviewed scope | The two publication sections are direct and separate. |
+| DRY | No findings in reviewed scope | The test centralizes the publication-record assertion rather than duplicating publication data across implementation code. |
+| Dependency safety | Not verified | No manifest or lockfile was part of this narrow follow-up; no dependency advisory scan was performed. |
+
+## Validation and limitations
+
+- Historical verification evidence records `npm.cmd run test:unit`: **13/13 passed** (5 app-logic and 8 document-contract checks).
+- Historical verification evidence records `npm.cmd run test:e2e -- --reporter=line`: **17/17 passed** in Chromium.
+- Historical verification evidence records `npm.cmd run test:quality`: **2/2 passed**.
+- Historical verification evidence records `git diff --check`: **passed**.
+- The workflow-agent/skill changes are explicitly excluded from PR #1 and remain unpublished. No CI pass is claimed for those unpublished changes.
+- This narrow review did not rerun suites or perform a new GitHub read-back. It validates the corrected record and test evidence from the repository artifacts listed above.
+- No dependency advisory, production deployment, broad accessibility, or full-CI claim was made.
+
+## Follow-up PR readiness
+
+The prior Medium finding is **resolved**. The follow-up record is internally consistent and explicitly unpublished. It is not ready for publication without the separate scope/branch and authorization process described in `pr-creation.md`; no new PR was created. There is no remaining actionable review finding from this narrow follow-up.
 
 # Code Review: DEV-1 active scope
 
