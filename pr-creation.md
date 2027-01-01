@@ -1,6 +1,6 @@
 ---
 title: "DEV-1 Active Product Browsing and Simulated Checkout"
-status: "Ready - not yet published"
+status: "Created - OPEN"
 base: "main"
 head: "feature/dev1-active-scope"
 last_updated: 2027-01-01
@@ -10,7 +10,7 @@ last_updated: 2027-01-01
 
 ## Readiness decision
 
-**READY to publish after GitHub CLI authentication; no PR has been created yet.** The requested scope is the approved active DEV-1 requirements only. The feature branch is isolated from the earlier workflow-agent changes and excludes explicitly deferred product requirements.
+**PR created and OPEN.** The requested scope is the approved active DEV-1 requirements only. The feature branch is isolated from the earlier workflow-agent changes and excludes explicitly deferred product requirements.
 
 ### Readiness gates
 
@@ -22,11 +22,11 @@ last_updated: 2027-01-01
 | Code review | Pass for scoped diff | Reviewed `origin/main...HEAD`; the Low modal-closure test gap was fixed, the focused test passed, and the follow-up review marked it resolved. |
 | Verification | Pass for active scope | 10/10 unit/document checks, 17/17 Chromium tests, 2/2 report-quality checks, and clean `git diff --check origin/main...HEAD`. |
 | Branch and worktree | Pass for PR scope | `feature/dev1-active-scope` is a non-base branch based on `origin/main`; worktree will be clean after this readiness record is committed. The `.codemie/` directory remains untracked/ignored and excluded by user direction. |
-| CI | Not applicable / Not Found | No repository-root GitHub Actions workflow exists. The nested `shopease-tests/.github/workflows/playwright.yml` is not an active workflow. Local verification is recorded; no CI run is claimed. Full CI reconciliation remains deferred. |
+| CI | No checks reported | `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks on the branch. No repository-root GitHub Actions workflow exists; the nested `shopease-tests/.github/workflows/playwright.yml` is not active. Local verification is recorded; no CI run is claimed. |
 | Secrets and unintended files | Pass for scoped diff | The 14-file PR diff was inspected. Earlier agent/skill workflow changes, README/editor settings, and `.codemie/` are excluded. No credentials or payment data were introduced. |
-| Publication | Pending authentication | `gh` is installed and on the user PATH, but `gh auth status` reports no authenticated GitHub host. Authenticate, then create the PR using base `main` and head `feature/dev1-active-scope`. |
+| Publication | Pass | PR [#1](https://github.com/Ushaepam/agentic-workflow-ghcp/pull/1) is OPEN with base `main` and head `feature/dev1-active-scope`. |
 
-## Draft PR description — ready to publish
+## PR description
 
 ### Summary
 
@@ -56,14 +56,14 @@ This change delivers the approved active DEV-1 browsing, in-memory cart, and sim
 - From `shopease-tests`, `npm.cmd run test:quality` — **2/2 passed**, including the final rerun after report updates.
 - Focused valid checkout test — **1/1 passed**, including the modal-hidden assertion.
 - `git diff --check origin/main...HEAD` — passed.
-- CI — **Not Found / not applicable**: no repository-root workflow is configured.
+- CI — `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported **no checks** on the branch; no repository-root workflow is configured.
 
 ### Known Limitations
 
 - Explicitly deferred: Local Storage persistence and recovery, production host/HTTPS/CSP/security headers, full CI/document-contract reconciliation, browser/accessibility targets, measurable filtering performance, production catalog source, currency/commercial policy, badge semantics, and checkbox checked-state validation.
 - Only Chromium was exercised; no production deployment, dependency advisory scan, or broad accessibility assessment was performed.
 - Checkout remains a local simulation; no real payment processing or payment credentials are requested.
-- No PR URL exists yet; CLI authentication is required before publication.
+- No GitHub status checks are configured/reported for this branch; local verification results above are not CI results.
 
 ### Reviewer Checklist
 
@@ -83,7 +83,13 @@ This change delivers the approved active DEV-1 browsing, in-memory cart, and sim
 
 ## Publication
 
-No PR has been created. After GitHub CLI authentication, create a PR from `feature/dev1-active-scope` to `main`, then record the PR URL and resulting CI/status checks here.
+Created and published as [Ushaepam/agentic-workflow-ghcp#1](https://github.com/Ushaepam/agentic-workflow-ghcp/pull/1).
+
+- Result: **OPEN**, not merged.
+- Base: `main`.
+- Head: `feature/dev1-active-scope`, pushed to `origin`.
+- GitHub CLI confirmed the PR contains 14 files (1,203 additions and 676 deletions) at creation.
+- Status checks: `gh pr checks 1 --repo Ushaepam/agentic-workflow-ghcp` reported no checks; no CI result is available to claim.
 
 # Historical readiness assessment (2026-12-28)
 
