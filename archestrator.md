@@ -46,7 +46,7 @@ After each stage, report its result, evidence, files, test outcomes, and unresol
 | Implementation | Approved | 2027-01-01 — Explicit user approval received: “please proceed.” The implementation was committed and verified; implementation is now approved for Code Review. |
 | Review | Approved | 2027-01-01 — Explicit user approval received: “Please proceed.” The code review was committed and is now approved for Verification. |
 | Verify | Approved | 2027-01-01 — Explicit user approval received: “Please rpoceed for PR creation.” The Verification stage was approved and is now authorized for PR creation. |
-| PR creation | In progress | 2027-01-01 — Pre-PR commit/worktree and intended-diff checks in progress. |
+| PR creation | Blocked | 2027-01-01 — Readiness is blocked: conflicting Design Review source status; code review does not cover the exact 31-file diff; verification is stale for the exact proposed head; and the 31-file diff exceeds the existing workflow-only PR scope. PR #2 was not updated, pushed, or published. |
 
 - Feature/story: JIRA DEV-1 - Online Product Browsing and Seamless Checkout.
 - Current stage: Verify.
@@ -60,9 +60,9 @@ After each stage, report its result, evidence, files, test outcomes, and unresol
 - Verification evidence: Unit/document-contract passed 15/15, Chromium passed 18/18, and report-quality passed 2/2. The initial unit run passed 14/15 and exposed a stale orchestrator-stage assertion that expected Implementation instead of Verify; the harness assertion and Verify-stage record were reconciled without changing application behavior.
 - Artifacts for this stage: `index.html`, focused unit/browser tests, `impl-plan.md`, `implementation-executor.md`, `code-review.md`, `verification.md`, and `archestrator.md`.
 - Unresolved items: Preserved future deferrals include persistence/recovery, production hosting/security delivery, full CI/document reconciliation, browser/accessibility targets, measurable filtering latency, production catalog source, currency/commercial rules, badge semantics, and checkbox checked-state.
-- Ready-for-human-approval: Yes - Verification stage only. This record does not mark Verify Approved and does not advance to PR creation.
-- Pre-PR commit/worktree check: Not run.
-- Final PR outcome: Not run.
+- Ready-for-human-approval: No — the PR stage is blocked. Resolution of the exact-diff, review, verification, scope, and Design Review status gates is required before re-evaluation.
+- Pre-PR commit/worktree check: Passed at precheck head d6da5e90; final workflow-owned PR report commit 375e6141; worktree was returned clean.
+- Final PR outcome: NOT UPDATED / NOT PUBLISHED. Existing PR #2 remains Open on published SHA 3c221bef4cc397dc5043d11eaa639ed0df5c83cf according to the PR preparer's read-back; no checks reported. A GitHub read-back rerun was unavailable from the local shell because `gh` is not installed.
 
 ## Required closeout
 
